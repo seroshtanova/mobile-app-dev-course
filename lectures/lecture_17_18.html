@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>lecture_17_18</title>
+  <style>
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    span.underline{text-decoration: underline;}
+    div.column{display: inline-block; vertical-align: top; width: 50%;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    ul.task-list{list-style: none;}
+  </style>
+  <link rel="stylesheet" href="../style.css" />
+</head>
+<body>
+<h1 id="лекция-17-18-тестирование-и-развертывание">Лекция 17-18: Тестирование и развертывание</h1>
+<h2 id="введение-в-тестирование-мобильных-приложений">1. Введение в тестирование мобильных приложений</h2>
+<p>Тестирование является неотъемлемой частью процесса разработки мобильных приложений. Оно помогает выявлять ошибки, обеспечивать стабильность, производительность и соответствие требованиям. Во Flutter существует несколько видов тестирования:</p>
+<ul>
+<li><strong>Unit Tests (Модульные тесты):</strong> Тестируют отдельные функции, методы или классы в изоляции, без учета UI. Они быстрые и помогают убедиться, что бизнес-логика работает корректно.</li>
+<li><strong>Widget Tests (Виджет-тесты):</strong> Тестируют отдельные виджеты или небольшие группы виджетов. Они проверяют, как виджеты отображаются и взаимодействуют с пользователем, но без запуска на реальном устройстве или эмуляторе.</li>
+<li><strong>Integration Tests (Интеграционные тесты):</strong> Тестируют взаимодействие между несколькими виджетами, сервисами или даже всем приложением. Они запускаются на реальном устройстве или эмуляторе и имитируют пользовательские сценарии.</li>
+</ul>
+<h3 id="unit-tests-модульные-тесты">Unit Tests (Модульные тесты)</h3>
+<p>Модульные тесты проверяют логику без UI. Для их написания используется пакет <code>test</code>.</p>
+<p><strong>Пример:</strong></p>
+<pre class="dart"><code>// test/counter_test.dart
+import &#39;package:flutter_app/main.dart&#39;; // Предполагаем, что CounterModel находится в main.dart
+import &#39;package:flutter_test/flutter_test.dart&#39;;
+
+void main() {
+  group(&#39;CounterModel&#39;, () {
+    test(&#39;Counter should start at 0&#39;, () {
+      final counter = CounterModel();
+      expect(counter.count, 0);
+    });
+
+    test(&#39;Counter should increment&#39;, () {
+      final counter = CounterModel();
+      counter.increment();
+      expect(counter.count, 1);
+    });
+
+    test(&#39;Counter should decrement&#39;, () {
+      final counter = CounterModel();
+      counter.decrement();
+      expect(counter.count, -1);
+    });
+
+    test(&#39;Counter should not go below 0 if only positive increments are allowed&#39;, () {
+      final counter = CounterModel();
+      counter.increment();
+      counter.increment();
+      counter.decrement();
+      expect(counter.count, 1);
+    });
+  });
+}</code></pre>
+<p>Для запуска: <code>flutter test test/counter_test.dart</code></p>
+<h3 id="widget-tests-виджет-тесты">Widget Tests (Виджет-тесты)</h3>
+<p>Виджет-тесты проверяют UI и взаимодействие. Для их написания используется пакет <code>flutter_test</code>.</p>
+<p><strong>Пример:</strong></p>
+<pre class="dart"><code>// test/widget_test.dart
+import &#39;package:flutter/material.dart&#39;;
+import &#39;package:flutter_app/main.dart&#39;; // Предполагаем, что MyApp находится в main.dart
+import &#39;package:flutter_test/flutter_test.dart&#39;;
+
+void main() {
+  testWidgets(&#39;Counter increments smoke test&#39;, (WidgetTester tester) async {
+    // Build our app and trigger a frame.
+    await tester.pumpWidget(const MyApp());
+
+    // Verify that our counter starts at 0.
+    expect(find.text(&#39;0&#39;), findsOneWidget);
+    expect(find.text(&#39;1&#39;), findsNothing);
+
+    // Tap the &#39;+&#39; icon and trigger a frame.
+    await tester.tap(find.byIcon(Icons.add));
+    await tester.pump();
+
+    // Verify that our counter has incremented.
+    expect(find.text(&#39;0&#39;), findsNothing);
+    expect(find.text(&#39;1&#39;), findsOneWidget);
+  });
+}</code></pre>
+<p>Для запуска: <code>flutter test test/widget_test.dart</code></p>
+<h2 id="подготовка-приложения-к-развертыванию">2. Подготовка приложения к развертыванию</h2>
+<p>Перед публикацией приложения в магазинах (Google Play Store и Apple App Store) необходимо выполнить ряд шагов.</p>
+<h3 id="обновление-информации-о-приложении">2.1. Обновление информации о приложении</h3>
+<ul>
+<li><strong><code>pubspec.yaml</code>:</strong> Убедитесь, что <code>name</code>, <code>description</code>, <code>version</code> и <code>environment</code> корректно настроены. <code>yaml     name: my_app     description: A new Flutter project.     publish_to: 'none' # Remove this line if you wish to publish to pub.dev     version: 1.0.0+1 # version: &lt;major&gt;.&lt;minor&gt;.&lt;patch&gt;+&lt;build_number&gt;</code></li>
+<li><strong>Иконки приложения:</strong> Создайте иконки для Android и iOS. Можно использовать пакет <code>flutter_launcher_icons</code>.</li>
+<li><strong>Splash Screen (Экран-заставка):</strong> Настройте экран-заставку. Можно использовать пакет <code>flutter_native_splash</code>.</li>
+</ul>
+<h3 id="подписание-приложения">2.2. Подписание приложения</h3>
+<p>Приложения для Android и iOS должны быть подписаны цифровым сертификатом для обеспечения их подлинности и целостности.</p>
+<ul>
+<li><strong>Android:</strong>
+<ol type="1">
+<li><strong>Создайте ключ подписи:</strong> Используйте <code>keytool</code> для создания файла <code>keystore</code>. <code>bash     keytool -genkey -v -keystore ~/upload-keystore.jks -keyalg RSA -keysize 2048 -validity 10000 -alias upload</code></li>
+<li><strong>Настройте подписание в Gradle:</strong> Добавьте информацию о <code>keystore</code> в <code>android/app/build.gradle</code>.</li>
+<li><strong>Создайте AAB (Android App Bundle):</strong> <code>bash     flutter build appbundle</code> Это создаст файл <code>.aab</code> в <code>build/app/outputs/bundle/release/app-release.aab</code>.</li>
+</ol></li>
+<li><strong>iOS:</strong>
+<ol type="1">
+<li><strong>Зарегистрируйтесь в Apple Developer Program.</strong></li>
+<li><strong>Создайте сертификаты и профили подготовки (Provisioning Profiles)</strong> в Apple Developer Portal.</li>
+<li><strong>Настройте подписание в Xcode:</strong> Откройте проект iOS в Xcode (<code>ios/Runner.xcworkspace</code>) и настройте автоматическое или ручное подписание.</li>
+<li><strong>Создайте IPA (iOS App Archive):</strong> <code>bash     flutter build ipa</code> Это создаст файл <code>.ipa</code> в <code>build/ios/archive/Runner.xcarchive/Products/Applications/Runner.app</code>.</li>
+</ol></li>
+</ul>
+<h2 id="развертывание-приложения">3. Развертывание приложения</h2>
+<h3 id="google-play-store-android">3.1. Google Play Store (Android)</h3>
+<ol type="1">
+<li><strong>Создайте аккаунт разработчика Google Play:</strong> Требуется единовременная плата.</li>
+<li><strong>Войдите в Google Play Console.</strong></li>
+<li><strong>Создайте новое приложение:</strong> Заполните всю необходимую информацию (название, описание, скриншоты, категории и т.д.).</li>
+<li><strong>Загрузите AAB-файл:</strong> Загрузите сгенерированный <code>app-release.aab</code> в соответствующий трек (например, внутреннее тестирование, закрытое тестирование, открытое тестирование или продакшн).</li>
+<li><strong>Настройте выпуск:</strong> Укажите страны, цены, возрастные ограничения и т.д.</li>
+<li><strong>Отправьте на проверку:</strong> Google проверит ваше приложение на соответствие правилам.</li>
+</ol>
+<h3 id="apple-app-store-ios">3.2. Apple App Store (iOS)</h3>
+<ol type="1">
+<li><strong>Создайте аккаунт разработчика Apple:</strong> Требуется ежегодная плата.</li>
+<li><strong>Войдите в App Store Connect.</strong></li>
+<li><strong>Создайте новое приложение:</strong> Заполните информацию о приложении (название, описание, скриншоты, категории и т.д.).</li>
+<li><strong>Загрузите IPA-файл через Xcode или Transporter:</strong>
+<ul>
+<li>Откройте Xcode, перейдите в <code>Product &gt; Archive</code>.</li>
+<li>После архивации выберите <code>Distribute App</code> и следуйте инструкциям для загрузки в App Store Connect.</li>
+<li>Или используйте приложение Transporter для загрузки IPA.</li>
+</ul></li>
+<li><strong>Настройте выпуск:</strong> Выберите сборку, которую хотите выпустить, заполните метаданные, укажите цены и доступность.</li>
+<li><strong>Отправьте на проверку:</strong> Apple проверит ваше приложение на соответствие их рекомендациям (App Store Review Guidelines). Это может занять несколько дней.</li>
+</ol>
+<h2 id="обновления-приложений">4. Обновления приложений</h2>
+<p>Для выпуска обновлений необходимо увеличить номер версии в <code>pubspec.yaml</code> (например, с <code>1.0.0+1</code> на <code>1.0.1+2</code>). Затем повторите процесс сборки и развертывания, загрузив новую версию в соответствующие магазины приложений. Пользователи получат уведомление о доступности обновления и смогут его установить.</p>
+</body>
+</html>

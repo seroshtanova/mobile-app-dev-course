@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>lab_19_20</title>
+  <style>
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    span.underline{text-decoration: underline;}
+    div.column{display: inline-block; vertical-align: top; width: 50%;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    ul.task-list{list-style: none;}
+  </style>
+  <link rel="stylesheet" href="../style.css" />
+</head>
+<body>
+<h1 id="лабораторная-работа-19-20-анимации-и-кастомные-виджеты">Лабораторная работа 19-20: Анимации и кастомные виджеты</h1>
+<h2 id="задание-1-реализовать-анимированный-контейнер-который-меняет-размер-и-цвет-при-нажатии-implicit-animation.">Задание 1: Реализовать анимированный контейнер, который меняет размер и цвет при нажатии (Implicit Animation).</h2>
+<p><strong>Цель:</strong> Попрактиковаться в использовании <code>AnimatedContainer</code>.</p>
+<p><strong>Пошаговый алгоритм:</strong></p>
+<ol type="1">
+<li><p><strong>Создайте новый Flutter-проект:</strong> <code>bash     flutter create animated_container_app     cd animated_container_app</code></p></li>
+<li><p><strong>Откройте проект в вашей IDE</strong>.</p></li>
+<li><p><strong>Измените <code>main.dart</code>:</strong></p>
+<ul>
+<li>Замените весь стандартный код в <code>lib/main.dart</code> на следующую структуру <code>StatefulWidget</code>:</li>
+</ul>
+<pre class="dart"><code>import &#39;package:flutter/material.dart&#39;;
+
+void main() {
+  runApp(const MyApp());
+}
+
+class MyApp extends StatelessWidget {
+  const MyApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: &#39;Animated Container App&#39;,
+      theme: ThemeData(
+        primarySwatch: Colors.blue,
+      ),
+      home: const AnimatedContainerScreen(),
+    );
+  }
+}
+
+class AnimatedContainerScreen extends StatefulWidget {
+  const AnimatedContainerScreen({super.key});
+
+  @override
+  State&lt;AnimatedContainerScreen&gt; createState() =&gt; _AnimatedContainerScreenState();
+}
+
+class _AnimatedContainerScreenState extends State&lt;AnimatedContainerScreen&gt; {
+  bool _isExpanded = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text(&#39;Animated Container Example&#39;),
+      ),
+      body: Center(
+        child: GestureDetector(
+          onTap: () {
+            setState(() {
+              _isExpanded = !_isExpanded;
+            });
+          },
+          child: AnimatedContainer(
+            duration: const Duration(seconds: 1),
+            curve: Curves.fastOutSlowIn,
+            // TODO: Изменить ширину и высоту в зависимости от _isExpanded
+            // TODO: Изменить цвет в зависимости от _isExpanded
+            alignment: Alignment.center,
+            child: const Text(
+              &#39;Tap Me&#39;,
+              style: TextStyle(color: Colors.white, fontSize: 20),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}</code></pre></li>
+<li><p><strong>Реализуйте изменения свойств <code>AnimatedContainer</code>:</strong></p>
+<ul>
+<li>Внутри <code>AnimatedContainer</code>, измените <code>width</code>, <code>height</code> и <code>color</code>:</li>
+</ul>
+<pre class="dart"><code>width: _isExpanded ? 200.0 : 100.0,
+height: _isExpanded ? 200.0 : 100.0,
+color: _isExpanded ? Colors.green : Colors.red,</code></pre></li>
+<li><p><strong>Запустите приложение</strong> и проверьте анимацию.</p></li>
+</ol>
+<p><strong>Ожидаемый результат:</strong> Приложение с квадратом. При нажатии на квадрат он плавно увеличивается в размере и меняет цвет. При повторном нажатии возвращается в исходное состояние.</p>
+<h2 id="задание-2-реализовать-простую-анимацию-вращения-с-использованием-animationcontroller-и-tween-explicit-animation.">Задание 2: Реализовать простую анимацию вращения с использованием <code>AnimationController</code> и <code>Tween</code> (Explicit Animation).</h2>
+<p><strong>Цель:</strong> Попрактиковаться в явных анимациях.</p>
+<p><strong>Пошаговый алгоритм:</strong></p>
+<ol type="1">
+<li><p><strong>Создайте новый Flutter-проект:</strong> <code>bash     flutter create explicit_animation_app     cd explicit_animation_app</code></p></li>
+<li><p><strong>Откройте проект в вашей IDE</strong>.</p></li>
+<li><p><strong>Измените <code>main.dart</code>:</strong></p>
+<ul>
+<li>Замените весь стандартный код в <code>lib/main.dart</code> на следующую структуру <code>StatefulWidget</code> с <code>SingleTickerProviderStateMixin</code>:</li>
+</ul>
+<pre class="dart"><code>import &#39;package:flutter/material.dart&#39;;
+import &#39;dart:math&#39; as math;
+
+void main() {
+  runApp(const MyApp());
+}
+
+class MyApp extends StatelessWidget {
+  const MyApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: &#39;Explicit Animation App&#39;,
+      theme: ThemeData(
+        primarySwatch: Colors.purple,
+      ),
+      home: const RotationAnimationScreen(),
+    );
+  }
+}
+
+class RotationAnimationScreen extends StatefulWidget {
+  const RotationAnimationScreen({super.key});
+
+  @override
+  State&lt;RotationAnimationScreen&gt; createState() =&gt; _RotationAnimationScreenState();
+}
+
+class _RotationAnimationScreenState extends State&lt;RotationAnimationScreen&gt; with SingleTickerProviderStateMixin {
+  late AnimationController _controller;
+  late Animation&lt;double&gt; _animation;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      duration: const Duration(seconds: 2),
+      vsync: this,
+    );
+    // TODO: Создать Tween для анимации вращения от 0 до 2*pi
+    // TODO: Применить Tween к контроллеру
+
+    // Запускаем анимацию и повторяем ее
+    _controller.repeat();
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text(&#39;Rotation Animation Example&#39;),
+      ),
+      body: Center(
+        child: AnimatedBuilder(
+          animation: _animation,
+          builder: (context, child) {
+            return Transform.rotate(
+              angle: _animation.value,
+              child: const FlutterLogo(size: 100.0),
+            );
+          },
+        ),
+      ),
+    );
+  }
+}</code></pre></li>
+<li><p><strong>Создайте <code>Tween</code> и примените его к контроллеру:</strong></p>
+<ul>
+<li>В <code>initState</code>, после инициализации <code>_controller</code>, добавьте:</li>
+</ul>
+<pre class="dart"><code>_animation = Tween&lt;double&gt;(begin: 0.0, end: 2 * math.pi).animate(_controller);</code></pre></li>
+<li><p><strong>Запустите приложение</strong> и проверьте анимацию.</p></li>
+</ol>
+<p><strong>Ожидаемый результат:</strong> Логотип Flutter должен постоянно вращаться по часовой стрелке.</p>
+<h2 id="задание-3-создать-кастомный-виджет-colorbox-с-изменяемым-цветом-и-размером.">Задание 3: Создать кастомный виджет <code>ColorBox</code> с изменяемым цветом и размером.</h2>
+<p><strong>Цель:</strong> Попрактиковаться в создании переиспользуемых кастомных виджетов через композицию.</p>
+<p><strong>Пошаговый алгоритм:</strong></p>
+<ol type="1">
+<li><p><strong>Создайте новый Flutter-проект:</strong> <code>bash     flutter create custom_widget_app     cd custom_widget_app</code></p></li>
+<li><p><strong>Откройте проект в вашей IDE</strong>.</p></li>
+<li><p><strong>Создайте файл <code>lib/color_box.dart</code>:</strong></p>
+<ul>
+<li>Добавьте следующий код для вашего кастомного виджета:</li>
+</ul>
+<pre class="dart"><code>import &#39;package:flutter/material.dart&#39;;
+
+class ColorBox extends StatelessWidget {
+  final Color color;
+  final double size;
+  final Widget? child;
+
+  const ColorBox({
+    super.key,
+    required this.color,
+    this.size = 100.0,
+    this.child,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: size,
+      height: size,
+      color: color,
+      alignment: Alignment.center,
+      child: child,
+    );
+  }
+}</code></pre></li>
+<li><p><strong>Измените <code>main.dart</code> для использования <code>ColorBox</code>:</strong></p>
+<ul>
+<li>Замените весь стандартный код в <code>lib/main.dart</code> на следующую структуру <code>StatefulWidget</code>:</li>
+</ul>
+<pre class="dart"><code>import &#39;package:flutter/material.dart&#39;;
+import &#39;package:custom_widget_app/color_box.dart&#39;; // Импортируем наш кастомный виджет
+
+void main() {
+  runApp(const MyApp());
+}
+
+class MyApp extends StatelessWidget {
+  const MyApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: &#39;Custom Widget App&#39;,
+      theme: ThemeData(
+        primarySwatch: Colors.orange,
+      ),
+      home: const CustomWidgetScreen(),
+    );
+  }
+}
+
+class CustomWidgetScreen extends StatefulWidget {
+  const CustomWidgetScreen({super.key});
+
+  @override
+  State&lt;CustomWidgetScreen&gt; createState() =&gt; _CustomWidgetScreenState();
+}
+
+class _CustomWidgetScreenState extends State&lt;CustomWidgetScreen&gt; {
+  Color _currentColor = Colors.red;
+  double _currentSize = 100.0;
+
+  void _changeColorAndSize() {
+    setState(() {
+      _currentColor = _currentColor == Colors.red ? Colors.blue : Colors.red;
+      _currentSize = _currentSize == 100.0 ? 150.0 : 100.0;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text(&#39;Custom Widget Example&#39;),
+      ),
+      body: Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            ColorBox(
+              color: _currentColor,
+              size: _currentSize,
+              child: const Text(
+                &#39;Hello&#39;,
+                style: TextStyle(color: Colors.white, fontSize: 24),
+              ),
+            ),
+            const SizedBox(height: 20),
+            ElevatedButton(
+              onPressed: _changeColorAndSize,
+              child: const Text(&#39;Change Color and Size&#39;),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}</code></pre></li>
+<li><p><strong>Запустите приложение</strong> и проверьте функциональность.</p></li>
+</ol>
+<p><strong>Ожидаемый результат:</strong> Приложение с цветным квадратом. При нажатии на кнопку квадрат должен менять свой цвет и размер.</p>
+</body>
+</html>

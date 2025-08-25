@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>lecture_3_4</title>
+  <style>
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    span.underline{text-decoration: underline;}
+    div.column{display: inline-block; vertical-align: top; width: 50%;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    ul.task-list{list-style: none;}
+  </style>
+  <link rel="stylesheet" href="../style.css" />
+</head>
+<body>
+<h1 id="лекция-3-4-основы-языка-dart">Лекция 3-4: Основы языка Dart</h1>
+<h2 id="переменные-типы-данных-операторы">1. Переменные, типы данных, операторы</h2>
+<p>Dart — это язык со строгой типизацией, но с возможностью вывода типов. Это означает, что вы можете явно указывать типы данных или позволить Dart определить их автоматически.</p>
+<h3 id="переменные">Переменные</h3>
+<p>Переменные используются для хранения данных. В Dart переменные объявляются с использованием ключевых слов <code>var</code>, <code>final</code>, <code>const</code> или с явным указанием типа.</p>
+<ul>
+<li><strong><code>var</code></strong>: Универсальное ключевое слово. Тип переменной определяется при первом присваивании значения и не может быть изменен в дальнейшем. <code>dart     var name = 'Alice'; // name имеет тип String     // name = 123; // Ошибка: нельзя изменить тип</code></li>
+<li><strong>Явное указание типа</strong>: Рекомендуется для лучшей читаемости и предотвращения ошибок. <code>dart     String firstName = 'John';     int age = 30;     double price = 99.99;     bool isActive = true;</code></li>
+<li><strong><code>final</code></strong>: Переменная, значение которой может быть присвоено только один раз. Значение может быть определено во время выполнения (runtime). <code>dart     final String city = 'New York';     final DateTime now = DateTime.now(); // Значение определяется во время выполнения</code></li>
+<li><strong><code>const</code></strong>: Переменная, значение которой должно быть известно во время компиляции. Используется для констант. <code>dart     const double PI = 3.14159;     const int MAX_VALUE = 100;</code></li>
+</ul>
+<h3 id="встроенные-типы-данных">Встроенные типы данных</h3>
+<p>Dart имеет следующие основные встроенные типы данных:</p>
+<ul>
+<li><strong>Numbers (Числа)</strong>:
+<ul>
+<li><code>int</code>: Целые числа (например, <code>1</code>, <code>100</code>, <code>-5</code>).</li>
+<li><code>double</code>: Числа с плавающей точкой (например, <code>3.14</code>, <code>1.0</code>, <code>-0.5</code>).</li>
+</ul></li>
+<li><strong>Strings (Строки)</strong>:
+<ul>
+<li><code>String</code>: Последовательность символов Unicode. Строки заключаются в одинарные или двойные кавычки.</li>
+</ul>
+<pre class="dart"><code>String message = &#39;Hello, Dart!&#39;;
+String multiLine = &#39;&#39;&#39;Это
+многострочная
+строка.&#39;&#39;&#39;;</code></pre>
+<ul>
+<li>Интерполяция строк: Включение выражений в строки с помощью <code>${expression}</code> или <code>$variable</code>.</li>
+</ul>
+<pre class="dart"><code>String name = &#39;Bob&#39;;
+int age = 25;
+print(&#39;My name is $name and I am $age years old.&#39;); // My name is Bob and I am 25 years old.</code></pre></li>
+<li><strong>Booleans (Булевы значения)</strong>:
+<ul>
+<li><code>bool</code>: Представляет логические значения <code>true</code> или <code>false</code>.</li>
+</ul>
+<pre class="dart"><code>bool isLogged = true;
+bool hasPermission = false;</code></pre></li>
+<li><strong>Lists (Списки)</strong>:
+<ul>
+<li><code>List</code>: Упорядоченная коллекция значений. Аналог массивов в других языках.</li>
+</ul>
+<pre class="dart"><code>List&lt;int&gt; numbers = [1, 2, 3, 4, 5];
+List&lt;String&gt; fruits = [&#39;apple&#39;, &#39;banana&#39;, &#39;orange&#39;];</code></pre></li>
+<li><strong>Maps (Карты)</strong>:
+<ul>
+<li><code>Map</code>: Неупорядоченная коллекция пар ключ-значение.</li>
+</ul>
+<pre class="dart"><code>Map&lt;String, String&gt; capitals = {
+  &#39;USA&#39;: &#39;Washington D.C.&#39;,
+  &#39;Japan&#39;: &#39;Tokyo&#39;
+};</code></pre></li>
+<li><strong>Sets (Множества)</strong>:
+<ul>
+<li><code>Set</code>: Неупорядоченная коллекция уникальных значений.</li>
+</ul>
+<pre class="dart"><code>Set&lt;int&gt; uniqueNumbers = {1, 2, 3, 3, 4}; // {1, 2, 3, 4}</code></pre></li>
+</ul>
+<h3 id="операторы">Операторы</h3>
+<p>Dart поддерживает стандартные операторы, знакомые по другим языкам программирования.</p>
+<ul>
+<li><strong>Арифметические операторы:</strong> <code>+</code>, <code>-</code>, <code>*</code>, <code>/</code>, <code>~/</code> (целочисленное деление), <code>%</code> (остаток от деления).</li>
+<li><strong>Операторы сравнения:</strong> <code>==</code>, <code>!=</code>, <code>&gt;</code>, <code>&lt;</code>, <code>&gt;=</code>, <code>&lt;=</code>.</li>
+<li><strong>Логические операторы:</strong> <code>&amp;&amp;</code> (И), <code>||</code> (ИЛИ), <code>!</code> (НЕ).</li>
+<li><strong>Операторы присваивания:</strong> <code>=</code>, <code>+=</code>, <code>-=</code>, <code>*=</code>, <code>/=</code>, <code>%=</code>.</li>
+<li><strong>Операторы инкремента/декремента:</strong> <code>++</code>, <code>--</code>.</li>
+<li><strong>Условные операторы:</strong> <code>? :</code> (тернарный оператор), <code>??</code> (оператор нулевого слияния).</li>
+</ul>
+<h2 id="управляющие-структуры-ifelse-switch-циклы">2. Управляющие структуры (if/else, switch, циклы)</h2>
+<p>Управляющие структуры позволяют контролировать поток выполнения программы.</p>
+<h3 id="условные-операторы">Условные операторы</h3>
+<ul>
+<li><strong><code>if</code>, <code>else if</code>, <code>else</code></strong>: <code>dart     int score = 75;     if (score &gt;= 90) {       print('Отлично');     } else if (score &gt;= 70) {       print('Хорошо');     } else {       print('Удовлетворительно');     }</code></li>
+<li><strong><code>switch</code></strong>: <code>dart     String grade = 'B';     switch (grade) {       case 'A':         print('Very Good');         break;       case 'B':         print('Good');         break;       default:         print('Pass');     }</code></li>
+</ul>
+<h3 id="циклы">Циклы</h3>
+<ul>
+<li><p><strong><code>for</code> цикл</strong>:</p>
+<pre class="dart"><code>for (int i = 0; i &lt; 5; i++) {
+  print(i);
+}
+
+List&lt;String&gt; fruits = [&#39;apple&#39;, &#39;banana&#39;, &#39;cherry&#39;];
+for (String fruit in fruits) {
+  print(fruit);
+}</code></pre></li>
+<li><p><strong><code>while</code> цикл</strong>: <code>dart     int count = 0;     while (count &lt; 3) {       print('Count: $count');       count++;     }</code></p></li>
+<li><p><strong><code>do-while</code> цикл</strong>: <code>dart     int i = 0;     do {       print('Do-while: $i');       i++;     } while (i &lt; 3);</code></p></li>
+</ul>
+<h2 id="функции-классы-и-объекты">3. Функции, классы и объекты</h2>
+<p>Dart — объектно-ориентированный язык, поэтому концепции функций, классов и объектов являются фундаментальными.</p>
+<h3 id="функции">Функции</h3>
+<p>Функции — это блоки кода, которые выполняют определенную задачу. Они могут принимать аргументы и возвращать значения.</p>
+<ul>
+<li><p><strong>Объявление функции</strong>:</p>
+<pre class="dart"><code>void greet(String name) {
+  print(&#39;Hello, $name!&#39;);
+}
+
+int add(int a, int b) {
+  return a + b;
+}
+
+void main() {
+  greet(&#39;Alice&#39;); // Вызов функции
+  int sum = add(5, 3);
+  print(&#39;Sum: $sum&#39;);
+}</code></pre></li>
+<li><p><strong>Стрелочные функции (Arrow functions)</strong>: Для коротких функций, состоящих из одного выражения. <code>dart     int multiply(int a, int b) =&gt; a * b;</code></p></li>
+<li><p><strong>Необязательные параметры</strong>: Могут быть позиционными или именованными.</p>
+<pre class="dart"><code>// Позиционные необязательные параметры в квадратных скобках
+void sayHello(String name, [String? greeting]) {
+  print(greeting ?? &#39;Hello, $name!&#39;);
+}
+sayHello(&#39;Bob&#39;);
+sayHello(&#39;Charlie&#39;, &#39;Hi&#39;);
+
+// Именованные необязательные параметры в фигурных скобках
+void printDetails({String? name, int? age}) {
+  print(&#39;Name: $name, Age: $age&#39;);
+}
+printDetails(name: &#39;David&#39;, age: 40);
+printDetails(age: 20);</code></pre></li>
+</ul>
+<h3 id="классы-и-объекты">Классы и объекты</h3>
+<p>Классы — это шаблоны для создания объектов. Объекты — это экземпляры классов.</p>
+<ul>
+<li><p><strong>Объявление класса</strong>:</p>
+<pre class="dart"><code>class Car {
+  String brand;
+  String model;
+  int year;
+
+  // Конструктор
+  Car(this.brand, this.model, this.year);
+
+  // Метод класса
+  void displayInfo() {
+    print(&#39;Brand: $brand, Model: $model, Year: $year&#39;);
+  }
+}
+
+void main() {
+  // Создание объекта (экземпляра класса)
+  Car myCar = Car(&#39;Toyota&#39;, &#39;Camry&#39;, 2020);
+  myCar.displayInfo();
+
+  Car anotherCar = Car(&#39;Honda&#39;, &#39;Civic&#39;, 2018);
+  anotherCar.displayInfo();
+}</code></pre></li>
+<li><p><strong>Геттеры и Сеттеры</strong>:</p>
+<pre class="dart"><code>class Circle {
+  double radius;
+
+  Circle(this.radius);
+
+  // Геттер
+  double get area =&gt; 3.14 * radius * radius;
+
+  // Сеттер
+  set diameter(double value) {
+    radius = value / 2;
+  }
+}
+
+void main() {
+  Circle c = Circle(5);
+  print(&#39;Area: ${c.area}&#39;); // Использование геттера
+  c.diameter = 20; // Использование сеттера
+  print(&#39;New radius: ${c.radius}&#39;);
+}</code></pre></li>
+<li><p><strong>Наследование</strong>:</p>
+<pre class="dart"><code>class Animal {
+  void eat() {
+    print(&#39;Animal is eating.&#39;);
+  }
+}
+
+class Dog extends Animal {
+  void bark() {
+    print(&#39;Woof!&#39;);
+  }
+}
+
+void main() {
+  Dog myDog = Dog();
+  myDog.eat(); // Метод из родительского класса
+  myDog.bark();
+}</code></pre></li>
+</ul>
+<h2 id="коллекции-списки-карты-множества">4. Коллекции (списки, карты, множества)</h2>
+<p>Коллекции используются для хранения групп объектов.</p>
+<h3 id="списки-list">Списки (List)</h3>
+<p>Упорядоченные коллекции элементов. Элементы доступны по индексу.</p>
+<pre class="dart"><code>void main() {
+  List&lt;String&gt; fruits = [&#39;apple&#39;, &#39;banana&#39;, &#39;orange&#39;];
+  print(fruits[0]); // apple
+  print(fruits.length); // 3
+
+  fruits.add(&#39;grape&#39;);
+  print(fruits); // [apple, banana, orange, grape]
+
+  fruits.remove(&#39;banana&#39;);
+  print(fruits); // [apple, orange, grape]
+
+  List&lt;int&gt; numbers = List.filled(3, 0); // [0, 0, 0]
+  numbers[0] = 1;
+  print(numbers); // [1, 0, 0]
+}</code></pre>
+<h3 id="карты-map">Карты (Map)</h3>
+<p>Коллекции пар ключ-значение. Ключи должны быть уникальными.</p>
+<pre class="dart"><code>void main() {
+  Map&lt;String, String&gt; countries = {
+    &#39;USA&#39;: &#39;Washington&#39;,
+    &#39;France&#39;: &#39;Paris&#39;,
+    &#39;Japan&#39;: &#39;Tokyo&#39;
+  };
+  print(countries[&#39;USA&#39;]); // Washington
+
+  countries[&#39;Germany&#39;] = &#39;Berlin&#39;;
+  print(countries); // {USA: Washington, France: Paris, Japan: Tokyo, Germany: Berlin}
+
+  print(countries.containsKey(&#39;France&#39;)); // true
+  print(countries.values); // (Washington, Paris, Tokyo, Berlin)
+}</code></pre>
+<h3 id="множества-set">Множества (Set)</h3>
+<p>Коллекции уникальных элементов. Порядок элементов не гарантируется.</p>
+<pre class="dart"><code>void main() {
+  Set&lt;int&gt; uniqueNumbers = {1, 2, 3, 2, 4};
+  print(uniqueNumbers); // {1, 2, 3, 4}
+
+  uniqueNumbers.add(5);
+  print(uniqueNumbers); // {1, 2, 3, 4, 5}
+
+  uniqueNumbers.remove(2);
+  print(uniqueNumbers); // {1, 3, 4, 5}
+
+  print(uniqueNumbers.contains(3)); // true
+}</code></pre>
+<h2 id="асинхронное-программирование-future-asyncawait">5. Асинхронное программирование (Future, async/await)</h2>
+<p>В мобильной разработке часто приходится выполнять операции, которые занимают время (например, сетевые запросы, чтение файлов). Асинхронное программирование позволяет выполнять эти операции, не блокируя основной поток UI, что обеспечивает плавность работы приложения.</p>
+<h3 id="future"><code>Future</code></h3>
+<p><code>Future</code> представляет собой результат асинхронной операции, который будет доступен в будущем. Он может быть успешно завершен (с результатом) или завершен с ошибкой.</p>
+<pre class="dart"><code>Future&lt;String&gt; fetchUserData() {
+  return Future.delayed(Duration(seconds: 2), () =&gt; &#39;User data loaded&#39;);
+}
+
+void main() {
+  print(&#39;Fetching data...&#39;);
+  fetchUserData().then((data) {
+    print(data); // Выполнится через 2 секунды
+  }).catchError((error) {
+    print(&#39;Error: $error&#39;);
+  });
+  print(&#39;Operation started.&#39;);
+}</code></pre>
+<h3 id="async-и-await"><code>async</code> и <code>await</code></h3>
+<p>Ключевые слова <code>async</code> и <code>await</code> делают асинхронный код более читаемым и похожим на синхронный.</p>
+<ul>
+<li>Функция, помеченная как <code>async</code>, всегда возвращает <code>Future</code>.</li>
+<li>Ключевое слово <code>await</code> может использоваться только внутри <code>async</code> функции и заставляет выполнение кода ждать завершения <code>Future</code>.</li>
+</ul>
+<pre class="dart"><code>Future&lt;String&gt; fetchOrder() {
+  return Future.delayed(Duration(seconds: 3), () =&gt; &#39;Large Latte&#39;);
+}
+
+Future&lt;void&gt; main() async {
+  print(&#39;Start ordering...&#39;);
+  try {
+    String order = await fetchOrder(); // Ждем завершения fetchOrder
+    print(&#39;Order received: $order&#39;);
+  } catch (e) {
+    print(&#39;Error fetching order: $e&#39;);
+  }
+  print(&#39;End ordering.&#39;);
+}</code></pre>
+<p>В этом примере <code>await fetchOrder()</code> приостанавливает выполнение <code>main</code> до тех пор, пока <code>fetchOrder()</code> не вернет результат. При этом основной поток приложения не блокируется, и UI остается отзывчивым.</p>
+</body>
+</html>

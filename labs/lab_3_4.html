@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>lab_3_4</title>
+  <style>
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    span.underline{text-decoration: underline;}
+    div.column{display: inline-block; vertical-align: top; width: 50%;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    ul.task-list{list-style: none;}
+  </style>
+  <link rel="stylesheet" href="../style.css" />
+</head>
+<body>
+<h1 id="лабораторная-работа-3-4-основы-языка-dart">Лабораторная работа 3-4: Основы языка Dart</h1>
+<h2 id="задание-1-написать-программу-на-dart-которая-принимает-на-вход-имя-пользователя-и-выводит-приветствие.">Задание 1: Написать программу на Dart, которая принимает на вход имя пользователя и выводит приветствие.</h2>
+<p><strong>Цель:</strong> Попрактиковаться в работе с переменными, строками и вводом/выводом в Dart.</p>
+<p><strong>Пошаговый алгоритм:</strong></p>
+<ol type="1">
+<li><strong>Создайте новый Dart-файл:</strong>
+<ul>
+<li>Создайте файл с именем <code>greeting.dart</code>.</li>
+</ul></li>
+<li><strong>Импортируйте библиотеку <code>dart:io</code>:</strong>
+<ul>
+<li>Эта библиотека необходима для работы с вводом/выводом.</li>
+</ul>
+<pre class="dart"><code>import &#39;dart:io&#39;;</code></pre></li>
+<li><strong>Создайте функцию <code>main</code>:</strong>
+<ul>
+<li>Это точка входа в программу.</li>
+</ul>
+<pre class="dart"><code>void main() {
+  // Код будет здесь
+}</code></pre></li>
+<li><strong>Выведите приглашение для ввода имени:</strong>
+<ul>
+<li>Используйте <code>stdout.write()</code> для вывода текста без перехода на новую строку.</li>
+</ul>
+<pre class="dart"><code>stdout.write(&#39;Введите ваше имя: &#39;);</code></pre></li>
+<li><strong>Считайте ввод пользователя:</strong>
+<ul>
+<li>Используйте <code>stdin.readLineSync()</code> для считывания строки из консоли.</li>
+<li>Сохраните результат в переменную <code>name</code>.</li>
+</ul>
+<pre class="dart"><code>String? name = stdin.readLineSync();</code></pre></li>
+<li><strong>Выведите приветствие:</strong>
+<ul>
+<li>Используйте интерполяцию строк для вывода приветствия с именем пользователя.</li>
+</ul>
+<pre class="dart"><code>print(&#39;Привет, $name!&#39;);</code></pre></li>
+<li><strong>Запустите программу:</strong>
+<ul>
+<li>Откройте терминал и выполните команду: <code>bash     dart greeting.dart</code></li>
+<li>Введите ваше имя и нажмите Enter.</li>
+</ul></li>
+</ol>
+<p><strong>Ожидаемый результат:</strong> Программа запрашивает имя, а затем выводит приветствие. Например:</p>
+<pre><code>Введите ваше имя: Алиса
+Привет, Алиса!</code></pre>
+<h2 id="задание-2-реализовать-простой-калькулятор-на-dart-выполняющий-базовые-арифметические-операции.">Задание 2: Реализовать простой калькулятор на Dart, выполняющий базовые арифметические операции.</h2>
+<p><strong>Цель:</strong> Попрактиковаться в работе с числами, операторами и условными конструкциями в Dart.</p>
+<p><strong>Пошаговый алгоритм:</strong></p>
+<ol type="1">
+<li><p><strong>Создайте новый Dart-файл:</strong></p>
+<ul>
+<li>Создайте файл с именем <code>calculator.dart</code>.</li>
+</ul></li>
+<li><p><strong>Импортируйте библиотеку <code>dart:io</code></strong>.</p></li>
+<li><p><strong>Создайте функцию <code>main</code></strong>.</p></li>
+<li><p><strong>Считайте первое число:</strong></p>
+<ul>
+<li>Выведите приглашение для ввода первого числа.</li>
+<li>Считайте строку и преобразуйте ее в <code>double</code> с помощью <code>double.parse()</code>.</li>
+</ul>
+<pre class="dart"><code>stdout.write(&#39;Введите первое число: &#39;);
+double num1 = double.parse(stdin.readLineSync()!);</code></pre></li>
+<li><p><strong>Считайте второе число:</strong></p>
+<ul>
+<li>Аналогично считайте второе число.</li>
+</ul>
+<pre class="dart"><code>stdout.write(&#39;Введите второе число: &#39;);
+double num2 = double.parse(stdin.readLineSync()!);</code></pre></li>
+<li><p><strong>Считайте операцию:</strong></p>
+<ul>
+<li>Выведите приглашение для ввода операции (+, -, *, /).</li>
+<li>Считайте строку с операцией.</li>
+</ul>
+<pre class="dart"><code>stdout.write(&#39;Введите операцию (+, -, *, /): &#39;);
+String? operation = stdin.readLineSync();</code></pre></li>
+<li><p><strong>Выполните операцию с помощью <code>switch</code>:</strong></p>
+<ul>
+<li>Используйте <code>switch</code> для выбора операции и вывода результата.</li>
+</ul>
+<pre class="dart"><code>switch (operation) {
+  case &#39;+&#39;:
+    print(&#39;Результат: ${num1 + num2}&#39;);
+    break;
+  case &#39;-&#39;:
+    print(&#39;Результат: ${num1 - num2}&#39;);
+    break;
+  case &#39;*&#39;:
+    print(&#39;Результат: ${num1 * num2}&#39;);
+    break;
+  case &#39;/&#39;:
+    if (num2 != 0) {
+      print(&#39;Результат: ${num1 / num2}&#39;);
+    } else {
+      print(&#39;Ошибка: деление на ноль!&#39;);
+    }
+    break;
+  default:
+    print(&#39;Неверная операция!&#39;);
+}</code></pre></li>
+<li><p><strong>Запустите программу:</strong></p>
+<ul>
+<li><code>dart calculator.dart</code></li>
+</ul></li>
+</ol>
+<p><strong>Ожидаемый результат:</strong> Программа запрашивает два числа и операцию, а затем выводит результат.</p>
+<h2 id="задание-3-создать-список-покупок-list-и-добавитьудалить-несколько-элементов.">Задание 3: Создать список покупок (List) и добавить/удалить несколько элементов.</h2>
+<p><strong>Цель:</strong> Попрактиковаться в работе с коллекциями (списками) в Dart.</p>
+<p><strong>Пошаговый алгоритм:</strong></p>
+<ol type="1">
+<li><p><strong>Создайте новый Dart-файл:</strong></p>
+<ul>
+<li>Создайте файл с именем <code>shopping_list.dart</code>.</li>
+</ul></li>
+<li><p><strong>Создайте функцию <code>main</code></strong>.</p></li>
+<li><p><strong>Создайте пустой список покупок:</strong> <code>dart     List&lt;String&gt; shoppingList = [];</code></p></li>
+<li><p><strong>Добавьте элементы в список:</strong></p>
+<ul>
+<li>Используйте метод <code>add()</code> для добавления элементов.</li>
+</ul>
+<pre class="dart"><code>shoppingList.add(&#39;Молоко&#39;);
+shoppingList.add(&#39;Хлеб&#39;);
+shoppingList.add(&#39;Яйца&#39;);</code></pre></li>
+<li><p><strong>Выведите список:</strong> <code>dart     print('Список покупок: $shoppingList');</code></p></li>
+<li><p><strong>Удалите элемент из списка:</strong></p>
+<ul>
+<li>Используйте метод <code>remove()</code> для удаления элемента.</li>
+</ul>
+<pre class="dart"><code>shoppingList.remove(&#39;Хлеб&#39;);</code></pre></li>
+<li><p><strong>Выведите обновленный список:</strong> <code>dart     print('Обновленный список: $shoppingList');</code></p></li>
+<li><p><strong>Запустите программу:</strong></p>
+<ul>
+<li><code>dart shopping_list.dart</code></li>
+</ul></li>
+</ol>
+<p><strong>Ожидаемый результат:</strong></p>
+<pre><code>Список покупок: [Молоко, Хлеб, Яйца]
+Обновленный список: [Молоко, Яйца]</code></pre>
+</body>
+</html>

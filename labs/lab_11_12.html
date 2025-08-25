@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>lab_11_12</title>
+  <style>
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    span.underline{text-decoration: underline;}
+    div.column{display: inline-block; vertical-align: top; width: 50%;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    ul.task-list{list-style: none;}
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+  <link rel="stylesheet" href="../style.css" />
+</head>
+<body>
+<h1 id="лабораторная-работа-11-12-управление-состоянием">Лабораторная работа 11-12: Управление состоянием</h1>
+<h2 id="задание-1-реализовать-простой-счетчик-с-использованием-provider.">Задание 1: Реализовать простой счетчик с использованием <code>Provider</code>.</h2>
+<p><strong>Цель:</strong> Понять основы управления состоянием с помощью <code>Provider</code>.</p>
+<p><strong>Пошаговый алгоритм:</strong></p>
+<ol type="1">
+<li><p><strong>Создайте новый Flutter-проект:</strong> <code>bash     flutter create provider_counter_app     cd provider_counter_app</code></p></li>
+<li><p><strong>Откройте проект в вашей IDE</strong>.</p></li>
+<li><p><strong>Добавьте зависимость <code>provider</code>:</strong></p>
+<ul>
+<li>Откройте файл <code>pubspec.yaml</code>.</li>
+<li>Добавьте следующую строку в раздел <code>dependencies</code>:</li>
+</ul>
+<div class="sourceCode" id="cb1"><pre class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true"></a><span class="fu">dependencies</span><span class="kw">:</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true"></a><span class="at">  </span><span class="fu">flutter</span><span class="kw">:</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true"></a><span class="at">    </span><span class="fu">sdk</span><span class="kw">:</span><span class="at"> flutter</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true"></a><span class="at">  </span><span class="fu">provider</span><span class="kw">:</span><span class="at"> ^6.0.5</span><span class="co"> # Используйте актуальную версию</span></span></code></pre></div>
+<ul>
+<li>Сохраните файл и выполните <code>flutter pub get</code> в терминале.</li>
+</ul></li>
+<li><p><strong>Создайте модель <code>CounterModel</code>:</strong></p>
+<ul>
+<li>Создайте новый файл <code>lib/counter_model.dart</code>.</li>
+<li>Добавьте следующий код:</li>
+</ul>
+<pre class="dart"><code>import &#39;package:flutter/foundation.dart&#39;;
+
+class CounterModel extends ChangeNotifier {
+  int _count = 0;
+
+  int get count =&gt; _count;
+
+  void increment() {
+    _count++;
+    notifyListeners(); // Уведомляем слушателей об изменении
+  }
+
+  void decrement() {
+    _count--;
+    notifyListeners();
+  }
+}</code></pre></li>
+<li><p><strong>Оберните ваше приложение в <code>ChangeNotifierProvider</code>:</strong></p>
+<ul>
+<li>Откройте <code>lib/main.dart</code>.</li>
+<li>Импортируйте <code>provider</code> и <code>counter_model.dart</code>.</li>
+<li>Измените функцию <code>main</code> и <code>MyApp</code> следующим образом:</li>
+</ul>
+<pre class="dart"><code>import &#39;package:flutter/material.dart&#39;;
+import &#39;package:provider/provider.dart&#39;;
+import &#39;package:provider_counter_app/counter_model.dart&#39;; // Убедитесь, что путь правильный
+
+void main() {
+  runApp(
+    ChangeNotifierProvider(
+      create: (context) =&gt; CounterModel(),
+      child: const MyApp(),
+    ),
+  );
+}
+
+class MyApp extends StatelessWidget {
+  const MyApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: &#39;Provider Counter App&#39;,
+      theme: ThemeData(
+        primarySwatch: Colors.blue,
+      ),
+      home: const CounterScreen(),
+    );
+  }
+}</code></pre></li>
+<li><p><strong>Создайте <code>CounterScreen</code> и используйте <code>Consumer</code>:</strong></p>
+<ul>
+<li>В <code>lib/main.dart</code> добавьте <code>CounterScreen</code>:</li>
+</ul>
+<pre class="dart"><code>class CounterScreen extends StatelessWidget {
+  const CounterScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text(&#39;Counter App with Provider&#39;),
+      ),
+      body: Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: &lt;Widget&gt;[
+            const Text(
+              &#39;You have pushed the button this many times:&#39;,
+            ),
+            Consumer&lt;CounterModel&gt;( // Слушаем изменения в CounterModel
+              builder: (context, counter, child) {
+                return Text(
+                  &#39;${counter.count}&#39;,
+                  style: Theme.of(context).textTheme.headlineMedium,
+                );
+              },
+            ),
+          ],
+        ),
+      ),
+      floatingActionButton: FloatingActionButton(
+        onPressed: () {
+          // Получаем экземпляр CounterModel и вызываем метод
+          Provider.of&lt;CounterModel&gt;(context, listen: false).increment();
+        },
+        tooltip: &#39;Increment&#39;,
+        child: const Icon(Icons.add),
+      ),
+    );
+  }
+}</code></pre></li>
+<li><p><strong>Запустите приложение</strong> и проверьте, как работает счетчик.</p></li>
+</ol>
+<p><strong>Ожидаемый результат:</strong> Приложение с кнопкой, которая увеличивает число на экране при каждом нажатии. Число должно обновляться без перезагрузки всего экрана.</p>
+<h2 id="задание-2-реализовать-список-задач-todo-list-с-добавлением-и-удалением-элементов-используя-provider.">Задание 2: Реализовать список задач (Todo List) с добавлением и удалением элементов, используя <code>Provider</code>.</h2>
+<p><strong>Цель:</strong> Закрепить навыки работы с <code>Provider</code> для управления более сложным состоянием (списком).</p>
+<p><strong>Пошаговый алгоритм:</strong></p>
+<ol type="1">
+<li><p><strong>Создайте новый Flutter-проект:</strong> <code>bash     flutter create todo_list_provider_app     cd todo_list_provider_app</code></p></li>
+<li><p><strong>Откройте проект в вашей IDE</strong>.</p></li>
+<li><p><strong>Добавьте зависимость <code>provider</code></strong> (как в Задании 1).</p></li>
+<li><p><strong>Создайте модель <code>TodoModel</code>:</strong></p>
+<ul>
+<li>Создайте новый файл <code>lib/todo_model.dart</code>.</li>
+<li>Добавьте следующий код:</li>
+</ul>
+<pre class="dart"><code>import &#39;package:flutter/foundation.dart&#39;;
+
+class TodoItem {
+  String title;
+  bool isDone;
+
+  TodoItem({required this.title, this.isDone = false});
+}
+
+class TodoModel extends ChangeNotifier {
+  final List&lt;TodoItem&gt; _todos = [];
+
+  List&lt;TodoItem&gt; get todos =&gt; _todos;
+
+  void addTodo(String title) {
+    _todos.add(TodoItem(title: title));
+    notifyListeners();
+  }
+
+  void toggleTodoStatus(int index) {
+    _todos[index].isDone = !_todos[index].isDone;
+    notifyListeners();
+  }
+
+  void removeTodo(int index) {
+    _todos.removeAt(index);
+    notifyListeners();
+  }
+}</code></pre></li>
+<li><p><strong>Оберните ваше приложение в <code>ChangeNotifierProvider</code>:</strong></p>
+<ul>
+<li>Откройте <code>lib/main.dart</code>.</li>
+<li>Импортируйте <code>provider</code> и <code>todo_model.dart</code>.</li>
+<li>Измените функцию <code>main</code> и <code>MyApp</code> следующим образом:</li>
+</ul>
+<pre class="dart"><code>import &#39;package:flutter/material.dart&#39;;
+import &#39;package:provider/provider.dart&#39;;
+import &#39;package:todo_list_provider_app/todo_model.dart&#39;; // Убедитесь, что путь правильный
+
+void main() {
+  runApp(
+    ChangeNotifierProvider(
+      create: (context) =&gt; TodoModel(),
+      child: const MyApp(),
+    ),
+  );
+}
+
+class MyApp extends StatelessWidget {
+  const MyApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: &#39;Todo List App&#39;,
+      theme: ThemeData(
+        primarySwatch: Colors.teal,
+      ),
+      home: const TodoListScreen(),
+    );
+  }
+}</code></pre></li>
+<li><p><strong>Создайте <code>TodoListScreen</code>:</strong></p>
+<ul>
+<li>В <code>lib/main.dart</code> добавьте <code>TodoListScreen</code>:</li>
+</ul>
+<pre class="dart"><code>class TodoListScreen extends StatelessWidget {
+  const TodoListScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final TextEditingController _todoController = TextEditingController();
+
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text(&#39;Todo List with Provider&#39;),
+      ),
+      body: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.all(8.0),
+            child: Row(
+              children: [
+                Expanded(
+                  child: TextField(
+                    controller: _todoController,
+                    decoration: const InputDecoration(
+                      hintText: &#39;Add a new todo&#39;,
+                    ),
+                  ),
+                ),
+                IconButton(
+                  icon: const Icon(Icons.add),
+                  onPressed: () {
+                    if (_todoController.text.isNotEmpty) {
+                      Provider.of&lt;TodoModel&gt;(context, listen: false)
+                          .addTodo(_todoController.text);
+                      _todoController.clear();
+                    }
+                  },
+                ),
+              ],
+            ),
+          ),
+          Expanded(
+            child: Consumer&lt;TodoModel&gt;(
+              builder: (context, todoModel, child) {
+                return ListView.builder(
+                  itemCount: todoModel.todos.length,
+                  itemBuilder: (context, index) {
+                    final todo = todoModel.todos[index];
+                    return ListTile(
+                      title: Text(
+                        todo.title,
+                        style: TextStyle(
+                          decoration: todo.isDone
+                              ? TextDecoration.lineThrough
+                              : TextDecoration.none,
+                        ),
+                      ),
+                      leading: Checkbox(
+                        value: todo.isDone,
+                        onChanged: (bool? newValue) {
+                          todoModel.toggleTodoStatus(index);
+                        },
+                      ),
+                      trailing: IconButton(
+                        icon: const Icon(Icons.delete),
+                        onPressed: () {
+                          todoModel.removeTodo(index);
+                        },
+                      ),
+                    );
+                  },
+                );
+              },
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}</code></pre></li>
+<li><p><strong>Запустите приложение</strong> и проверьте функциональность списка задач.</p></li>
+</ol>
+<p><strong>Ожидаемый результат:</strong> Приложение, позволяющее добавлять новые задачи, отмечать их как выполненные (зачеркивать) и удалять. Все изменения должны отображаться мгновенно благодаря <code>Provider</code>.</p>
+</body>
+</html>

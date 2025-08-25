@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>lecture_9_10</title>
+  <style>
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    span.underline{text-decoration: underline;}
+    div.column{display: inline-block; vertical-align: top; width: 50%;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    ul.task-list{list-style: none;}
+  </style>
+  <link rel="stylesheet" href="../style.css" />
+</head>
+<body>
+<h1 id="лекция-9-10-навигация-и-маршрутизация">Лекция 9-10: Навигация и маршрутизация</h1>
+<h2 id="понятие-навигации-в-мобильных-приложениях">1. Понятие навигации в мобильных приложениях</h2>
+<p>Навигация в мобильных приложениях — это способ, которым пользователи перемещаются между различными экранами (страницами) приложения. Эффективная и интуитивно понятная навигация является ключевым элементом хорошего пользовательского опыта (UX).</p>
+<p>Во Flutter навигация осуществляется с помощью <strong>Навигатора (Navigator)</strong>, который управляет стеком <code>Route</code> (маршрутов). Каждый экран в приложении представлен как <code>Route</code>. Когда вы переходите на новый экран, он помещается на вершину стека. Когда вы возвращаетесь назад, текущий экран удаляется из стека.</p>
+<p><strong>Основные концепции:</strong> * <strong>Стек маршрутов (Route Stack):</strong> Навигатор работает как стек. Когда вы “пушите” (push) новый маршрут, он добавляется на вершину стека. Когда вы “попаете” (pop) маршрут, он удаляется с вершины, и предыдущий маршрут становится активным. * <strong>Маршрут (Route):</strong> Абстрактное представление экрана или страницы в приложении. Во Flutter чаще всего используются <code>MaterialPageRoute</code> для создания маршрутов, которые соответствуют стилю Material Design.</p>
+<h2 id="переход-между-экранами-navigator.push-и-navigator.pop">2. Переход между экранами: Navigator.push и Navigator.pop</h2>
+<p>Flutter предоставляет простые методы для управления стеком маршрутов.</p>
+<h3 id="navigator.push"><code>Navigator.push()</code></h3>
+<p>Используется для перехода на новый экран. Он помещает новый маршрут на вершину стека.</p>
+<p><strong>Синтаксис:</strong></p>
+<pre class="dart"><code>Navigator.push(
+  context,
+  MaterialPageRoute(
+    builder: (context) =&gt; const NewScreen(),
+  ),
+);</code></pre>
+<ul>
+<li><code>context</code>: Объект <code>BuildContext</code>, который предоставляет доступ к дереву виджетов. Он необходим для того, чтобы Навигатор знал, откуда происходит навигация.</li>
+<li><code>MaterialPageRoute</code>: Создает маршрут, который анимирует переход на новый экран в соответствии с Material Design.</li>
+<li><code>builder</code>: Функция, которая возвращает виджет нового экрана.</li>
+</ul>
+<p><strong>Пример:</strong></p>
+<pre class="dart"><code>import &#39;package:flutter/material.dart&#39;;
+
+class HomeScreen extends StatelessWidget {
+  const HomeScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text(&#39;Home Screen&#39;)),
+      body: Center(
+        child: ElevatedButton(
+          onPressed: () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) =&gt; const DetailScreen(),
+              ),
+            );
+          },
+          child: const Text(&#39;Go to Detail Screen&#39;),
+        ),
+      ),
+    );
+  }
+}
+
+class DetailScreen extends StatelessWidget {
+  const DetailScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text(&#39;Detail Screen&#39;)),
+      body: Center(
+        child: ElevatedButton(
+          onPressed: () {
+            Navigator.pop(context); // Возвращаемся на предыдущий экран
+          },
+          child: const Text(&#39;Go Back&#39;),
+        ),
+      ),
+    );
+  }
+}
+
+void main() {
+  runApp(const MaterialApp(home: HomeScreen()));
+}</code></pre>
+<h3 id="navigator.pop"><code>Navigator.pop()</code></h3>
+<p>Используется для возврата на предыдущий экран. Он удаляет текущий маршрут с вершины стека.</p>
+<p><strong>Синтаксис:</strong></p>
+<pre class="dart"><code>Navigator.pop(context);</code></pre>
+<h2 id="передача-данных-между-экранами">3. Передача данных между экранами</h2>
+<p>Часто возникает необходимость передавать данные с одного экрана на другой.</p>
+<h3 id="передача-данных-вперед-от-родителя-к-дочернему">Передача данных вперед (от родителя к дочернему)</h3>
+<p>Данные передаются через конструктор дочернего виджета.</p>
+<p><strong>Пример:</strong></p>
+<pre class="dart"><code>import &#39;package:flutter/material.dart&#39;;
+
+class ProductListScreen extends StatelessWidget {
+  const ProductListScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text(&#39;Product List&#39;)),
+      body: Center(
+        child: ElevatedButton(
+          onPressed: () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) =&gt; const ProductDetailScreen(productName: &#39;Laptop&#39;, price: 1200.0),
+              ),
+            );
+          },
+          child: const Text(&#39;View Laptop Details&#39;),
+        ),
+      ),
+    );
+  }
+}
+
+class ProductDetailScreen extends StatelessWidget {
+  final String productName;
+  final double price;
+
+  const ProductDetailScreen({super.key, required this.productName, required this.price});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: Text(productName)),
+      body: Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Text(&#39;Product: $productName&#39;, style: const TextStyle(fontSize: 24)),
+            Text(&#39;Price: $${price.toStringAsFixed(2)}&#39;, style: const TextStyle(fontSize: 20)),
+            ElevatedButton(
+              onPressed: () {
+                Navigator.pop(context);
+              },
+              child: const Text(&#39;Go Back&#39;),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+void main() {
+  runApp(const MaterialApp(home: ProductListScreen()));
+}</code></pre>
+<h3 id="передача-данных-назад-от-дочернего-к-родителю">Передача данных назад (от дочернего к родителю)</h3>
+<p>Данные передаются обратно с помощью <code>Navigator.pop()</code>.</p>
+<p><strong>Пример:</strong></p>
+<pre class="dart"><code>import &#39;package:flutter/material.dart&#39;;
+
+class SelectItemScreen extends StatefulWidget {
+  const SelectItemScreen({super.key});
+
+  @override
+  State&lt;SelectItemScreen&gt; createState() =&gt; _SelectItemScreenState();
+}
+
+class _SelectItemScreenState extends State&lt;SelectItemScreen&gt; {
+  String _selectedItem = &#39;No item selected&#39;;
+
+  Future&lt;void&gt; _navigateAndSelectItem(BuildContext context) async {
+    final result = await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) =&gt; const ItemSelectionScreen(),
+      ),
+    );
+
+    if (!mounted) return; // Проверка, что виджет все еще в дереве
+
+    if (result != null) {
+      setState(() {
+        _selectedItem = result as String;
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text(&#39;Select Item&#39;)),
+      body: Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Text(_selectedItem, style: const TextStyle(fontSize: 24)),
+            ElevatedButton(
+              onPressed: () =&gt; _navigateAndSelectItem(context),
+              child: const Text(&#39;Select an Item&#39;),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class ItemSelectionScreen extends StatelessWidget {
+  const ItemSelectionScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text(&#39;Choose Item&#39;)),
+      body: Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            ElevatedButton(
+              onPressed: () {
+                Navigator.pop(context, &#39;Item A Selected&#39;);
+              },
+              child: const Text(&#39;Select Item A&#39;),
+            ),
+            ElevatedButton(
+              onPressed: () {
+                Navigator.pop(context, &#39;Item B Selected&#39;);
+              },
+              child: const Text(&#39;Select Item B&#39;),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+void main() {
+  runApp(const MaterialApp(home: SelectItemScreen()));
+}</code></pre>
+<h2 id="именованные-маршруты-named-routes">4. Именованные маршруты (Named Routes)</h2>
+<p>Для более сложной навигации и лучшей организации кода можно использовать именованные маршруты. Это позволяет обращаться к экранам по их именам, а не создавать <code>MaterialPageRoute</code> каждый раз.</p>
+<h3 id="определение-именованных-маршрутов">Определение именованных маршрутов</h3>
+<p>Именованные маршруты определяются в свойстве <code>routes</code> виджета <code>MaterialApp</code>.</p>
+<pre class="dart"><code>import &#39;package:flutter/material.dart&#39;;
+
+void main() {
+  runApp(MaterialApp(
+    initialRoute: &#39;/&#39;, // Начальный маршрут
+    routes: {
+      &#39;/&#39;: (context) =&gt; const HomeScreen(),
+      &#39;/detail&#39;: (context) =&gt; const DetailScreen(),
+      &#39;/settings&#39;: (context) =&gt; const SettingsScreen(),
+    },
+  ));
+}
+
+class HomeScreen extends StatelessWidget {
+  const HomeScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text(&#39;Home Screen&#39;)),
+      body: Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            ElevatedButton(
+              onPressed: () {
+                Navigator.pushNamed(context, &#39;/detail&#39;);
+              },
+              child: const Text(&#39;Go to Detail Screen&#39;),
+            ),
+            ElevatedButton(
+              onPressed: () {
+                Navigator.pushNamed(context, &#39;/settings&#39;);
+              },
+              child: const Text(&#39;Go to Settings&#39;),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class DetailScreen extends StatelessWidget {
+  const DetailScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text(&#39;Detail Screen&#39;)),
+      body: Center(
+        child: ElevatedButton(
+          onPressed: () {
+            Navigator.pop(context);
+          },
+          child: const Text(&#39;Go Back&#39;),
+        ),
+      ),
+    );
+  }
+}
+
+class SettingsScreen extends StatelessWidget {
+  const SettingsScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text(&#39;Settings Screen&#39;)),
+      body: Center(
+        child: ElevatedButton(
+          onPressed: () {
+            Navigator.pop(context);
+          },
+          child: const Text(&#39;Go Back&#39;),
+        ),
+      ),
+    );
+  }
+}</code></pre>
+<h3 id="переход-по-именованным-маршрутам">Переход по именованным маршрутам</h3>
+<ul>
+<li><strong><code>Navigator.pushNamed()</code></strong>: Переходит на новый экран по его имени. <code>dart     Navigator.pushNamed(context, '/detail');</code></li>
+<li><strong><code>Navigator.popAndPushNamed()</code></strong>: Удаляет текущий маршрут и переходит на новый.</li>
+<li><strong><code>Navigator.pushReplacementNamed()</code></strong>: Заменяет текущий маршрут новым.</li>
+<li><strong><code>Navigator.of(context).pushNamedAndRemoveUntil()</code></strong>: Переходит на новый маршрут и удаляет все предыдущие маршруты до определенного условия.</li>
+</ul>
+<h3 id="передача-данных-с-именованными-маршрутами">Передача данных с именованными маршрутами</h3>
+<p>Данные передаются через аргументы <code>arguments</code>.</p>
+<pre class="dart"><code>// На первом экране
+Navigator.pushNamed(
+  context,
+  &#39;/detail&#39;,
+  arguments: {
+    &#39;id&#39;: 123,
+    &#39;name&#39;: &#39;Product A&#39;,
+  },
+);
+
+// На втором экране
+class DetailScreen extends StatelessWidget {
+  const DetailScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final args = ModalRoute.of(context)!.settings.arguments as Map&lt;String, dynamic&gt;;
+    final int id = args[&#39;id&#39;];
+    final String name = args[&#39;name&#39;];
+
+    return Scaffold(
+      appBar: AppBar(title: Text(&#39;Product $id&#39;)),
+      body: Center(
+        child: Text(&#39;Product Name: $name&#39;),
+      ),
+    );
+  }
+}</code></pre>
+<h2 id="нижняя-навигационная-панель-bottomnavigationbar">5. Нижняя навигационная панель (BottomNavigationBar)</h2>
+<p><code>BottomNavigationBar</code> — это виджет, который отображает несколько пунктов назначения в нижней части экрана. Он часто используется для переключения между основными разделами приложения.</p>
+<p><strong>Основные свойства:</strong> * <code>items</code>: Список <code>BottomNavigationBarItem</code>, каждый из которых представляет собой вкладку с иконкой и текстом. * <code>currentIndex</code>: Индекс текущей выбранной вкладки. * <code>onTap</code>: Callback-функция, вызываемая при нажатии на вкладку.</p>
+<p><strong>Пример:</strong></p>
+<pre class="dart"><code>import &#39;package:flutter/material.dart&#39;;
+
+class MainScreen extends StatefulWidget {
+  const MainScreen({super.key});
+
+  @override
+  State&lt;MainScreen&gt; createState() =&gt; _MainScreenState();
+}
+
+class _MainScreenState extends State&lt;MainScreen&gt; {
+  int _selectedIndex = 0;
+
+  static const List&lt;Widget&gt; _widgetOptions = &lt;Widget&gt;[
+    Text(
+      &#39;Index 0: Home&#39;,
+      style: TextStyle(fontSize: 30, fontWeight: FontWeight.bold),
+    ),
+    Text(
+      &#39;Index 1: Search&#39;,
+      style: TextStyle(fontSize: 30, fontWeight: FontWeight.bold),
+    ),
+    Text(
+      &#39;Index 2: Profile&#39;,
+      style: TextStyle(fontSize: 30, fontWeight: FontWeight.bold),
+    ),
+  ];
+
+  void _onItemTapped(int index) {
+    setState(() {
+      _selectedIndex = index;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text(&#39;Bottom Navigation Bar Example&#39;)),
+      body: Center(
+        child: _widgetOptions.elementAt(_selectedIndex),
+      ),
+      bottomNavigationBar: BottomNavigationBar(
+        items: const &lt;BottomNavigationBarItem&gt;[
+          BottomNavigationBarItem(
+            icon: Icon(Icons.home),
+            label: &#39;Home&#39;,
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.search),
+            label: &#39;Search&#39;,
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.person),
+            label: &#39;Profile&#39;,
+          ),
+        ],
+        currentIndex: _selectedIndex,
+        selectedItemColor: Colors.amber[800],
+        onTap: _onItemTapped,
+      ),
+    );
+  }
+}
+
+void main() {
+  runApp(const MaterialApp(home: MainScreen()));
+}</code></pre>
+</body>
+</html>

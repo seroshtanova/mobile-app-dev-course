@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>lecture_7_8</title>
+  <style>
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    span.underline{text-decoration: underline;}
+    div.column{display: inline-block; vertical-align: top; width: 50%;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    ul.task-list{list-style: none;}
+  </style>
+  <link rel="stylesheet" href="../style.css" />
+</head>
+<body>
+<h1 id="лекция-7-8-интерактивные-элементы-и-обработка-пользовательского-ввода">Лекция 7-8: Интерактивные элементы и обработка пользовательского ввода</h1>
+<h2 id="textfield-для-ввода-текста">1. TextField для ввода текста</h2>
+<p><code>TextField</code> — это виджет Flutter, который позволяет пользователю вводить текст с помощью клавиатуры. Он является одним из наиболее часто используемых интерактивных элементов в мобильных приложениях.</p>
+<p><strong>Основные свойства:</strong> * <code>controller</code>: Используется для управления текстом в <code>TextField</code>, получения его значения и очистки. Обычно используется <code>TextEditingController</code>. * <code>decoration</code>: <code>InputDecoration</code> для настройки внешнего вида поля ввода (подсказка, метка, иконки, границы). * <code>labelText</code>: Метка, которая “плавает” над полем ввода при фокусе. * <code>hintText</code>: Подсказка, которая отображается внутри поля, когда оно пустое. * <code>prefixIcon</code>, <code>suffixIcon</code>: Иконки до или после текста. * <code>border</code>: Тип границы (например, <code>OutlineInputBorder</code>, <code>UnderlineInputBorder</code>). * <code>keyboardType</code>: Тип клавиатуры, которая должна появиться (например, <code>TextInputType.emailAddress</code>, <code>TextInputType.number</code>). * <code>obscureText</code>: Если <code>true</code>, скрывает вводимый текст (для паролей). * <code>onChanged</code>: Callback-функция, вызываемая при каждом изменении текста. * <code>onSubmitted</code>: Callback-функция, вызываемая при нажатии Enter/Done на клавиатуре.</p>
+<p><strong>Пример:</strong></p>
+<pre class="dart"><code>import &#39;package:flutter/material.dart&#39;;
+
+class MyTextFieldScreen extends StatefulWidget {
+  const MyTextFieldScreen({super.key});
+
+  @override
+  State&lt;MyTextFieldScreen&gt; createState() =&gt; _MyTextFieldScreenState();
+}
+
+class _MyTextFieldScreenState extends State&lt;MyTextFieldScreen&gt; {
+  final TextEditingController _nameController = TextEditingController();
+  String _displayText = &quot;&quot;;
+
+  @override
+  void dispose() {
+    _nameController.dispose(); // Обязательно очищайте контроллеры
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text(&quot;TextField Example&quot;),
+      ),
+      body: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Column(
+          children: [
+            TextField(
+              controller: _nameController,
+              decoration: const InputDecoration(
+                labelText: &quot;Enter your name&quot;,
+                hintText: &quot;John Doe&quot;,
+                prefixIcon: Icon(Icons.person),
+                border: OutlineInputBorder(),
+              ),
+              keyboardType: TextInputType.text,
+              onChanged: (text) {
+                setState(() {
+                  _displayText = &quot;Hello, $text!&quot;;
+                });
+              },
+              onSubmitted: (text) {
+                print(&quot;Submitted: $text&quot;);
+              },
+            ),
+            const SizedBox(height: 20),
+            Text(
+              _displayText,
+              style: const TextStyle(fontSize: 24),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+void main() {
+  runApp(const MaterialApp(home: MyTextFieldScreen()));
+}</code></pre>
+<h2 id="checkbox-radio-switch">2. Checkbox, Radio, Switch</h2>
+<p>Эти виджеты используются для выбора опций или изменения состояния.</p>
+<h3 id="checkbox-флажок">Checkbox (Флажок)</h3>
+<p><code>Checkbox</code> позволяет пользователю выбрать один или несколько вариантов из списка.</p>
+<p><strong>Основные свойства:</strong> * <code>value</code>: Текущее состояние флажка (<code>true</code> или <code>false</code>). * <code>onChanged</code>: Callback-функция, вызываемая при изменении состояния.</p>
+<p><strong>Пример:</strong></p>
+<pre class="dart"><code>import &#39;package:flutter/material.dart&#39;;
+
+class MyCheckboxScreen extends StatefulWidget {
+  const MyCheckboxScreen({super.key});
+
+  @override
+  State&lt;MyCheckboxScreen&gt; createState() =&gt; _MyCheckboxScreenState();
+}
+
+class _MyCheckboxScreenState extends State&lt;MyCheckboxScreen&gt; {
+  bool _isChecked = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text(&quot;Checkbox Example&quot;),
+      ),
+      body: Center(
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Checkbox(
+              value: _isChecked,
+              onChanged: (bool? newValue) {
+                setState(() {
+                  _isChecked = newValue!;
+                });
+              },
+            ),
+            const Text(&quot;Remember me&quot;),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+void main() {
+  runApp(const MaterialApp(home: MyCheckboxScreen()));
+}</code></pre>
+<h3 id="radio-переключатель">Radio (Переключатель)</h3>
+<p><code>Radio</code> позволяет пользователю выбрать только один вариант из группы.</p>
+<p><strong>Основные свойства:</strong> * <code>value</code>: Значение, которое представляет этот <code>Radio</code>. * <code>groupValue</code>: Текущее выбранное значение для всей группы <code>Radio</code>. * <code>onChanged</code>: Callback-функция, вызываемая при выборе этого <code>Radio</code>.</p>
+<p><strong>Пример:</strong></p>
+<pre class="dart"><code>import &#39;package:flutter/material.dart&#39;;
+
+enum SingingCharacter { lafayette, jefferson }
+
+class MyRadioScreen extends StatefulWidget {
+  const MyRadioScreen({super.key});
+
+  @override
+  State&lt;MyRadioScreen&gt; createState() =&gt; _MyRadioScreenState();
+}
+
+class _MyRadioScreenState extends State&lt;MyRadioScreen&gt; {
+  SingingCharacter? _character = SingingCharacter.lafayette;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text(&quot;Radio Example&quot;),
+      ),
+      body: Column(
+        children: &lt;Widget&gt;[
+          ListTile(
+            title: const Text(&quot;Lafayette&quot;),
+            leading: Radio&lt;SingingCharacter&gt;(
+              value: SingingCharacter.lafayette,
+              groupValue: _character,
+              onChanged: (SingingCharacter? value) {
+                setState(() {
+                  _character = value;
+                });
+              },
+            ),
+          ),
+          ListTile(
+            title: const Text(&quot;Jefferson&quot;),
+            leading: Radio&lt;SingingCharacter&gt;(
+              value: SingingCharacter.jefferson,
+              groupValue: _character,
+              onChanged: (SingingCharacter? value) {
+                setState(() {
+                  _character = value;
+                });
+              },
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+void main() {
+  runApp(const MaterialApp(home: MyRadioScreen()));
+}</code></pre>
+<h3 id="switch-переключатель">Switch (Переключатель)</h3>
+<p><code>Switch</code> используется для переключения между двумя состояниями (вкл/выкл).</p>
+<p><strong>Основные свойства:</strong> * <code>value</code>: Текущее состояние переключателя (<code>true</code> или <code>false</code>). * <code>onChanged</code>: Callback-функция, вызываемая при изменении состояния.</p>
+<p><strong>Пример:</strong></p>
+<pre class="dart"><code>import &#39;package:flutter/material.dart&#39;;
+
+class MySwitchScreen extends StatefulWidget {
+  const MySwitchScreen({super.key});
+
+  @override
+  State&lt;MySwitchScreen&gt; createState() =&gt; _MySwitchScreenState();
+}
+
+class _MySwitchScreenState extends State&lt;MySwitchScreen&gt; {
+  bool _isSwitched = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text(&quot;Switch Example&quot;),
+      ),
+      body: Center(
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            const Text(&quot;Enable Notifications&quot;),
+            Switch(
+              value: _isSwitched,
+              onChanged: (bool newValue) {
+                setState(() {
+                  _isSwitched = newValue;
+                });
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+void main() {
+  runApp(const MaterialApp(home: MySwitchScreen()));
+}</code></pre>
+<h2 id="slider-datepicker-timepicker">3. Slider, DatePicker, TimePicker</h2>
+<p>Эти виджеты позволяют пользователю выбирать значения из диапазона или даты/времени.</p>
+<h3 id="slider-ползунок">Slider (Ползунок)</h3>
+<p><code>Slider</code> позволяет пользователю выбирать значение из непрерывного или дискретного диапазона.</p>
+<p><strong>Основные свойства:</strong> * <code>value</code>: Текущее значение ползунка. * <code>min</code>, <code>max</code>: Минимальное и максимальное значения диапазона. * <code>onChanged</code>: Callback-функция, вызываемая при изменении значения. * <code>divisions</code>: Количество делений (для дискретных значений).</p>
+<p><strong>Пример:</strong></p>
+<pre class="dart"><code>import &#39;package:flutter/material.dart&#39;;
+
+class MySliderScreen extends StatefulWidget {
+  const MySliderScreen({super.key});
+
+  @override
+  State&lt;MySliderScreen&gt; createState() =&gt; _MySliderScreenState();
+}
+
+class _MySliderScreenState extends State&lt;MySliderScreen&gt; {
+  double _currentSliderValue = 20;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text(&quot;Slider Example&quot;),
+      ),
+      body: Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Slider(
+              value: _currentSliderValue,
+              min: 0,
+              max: 100,
+              divisions: 5, // 5 делений: 0, 20, 40, 60, 80, 100
+              label: _currentSliderValue.round().toString(),
+              onChanged: (double value) {
+                setState(() {
+                  _currentSliderValue = value;
+                });
+              },
+            ),
+            Text(&quot;Value: ${_currentSliderValue.round()}&quot;),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+void main() {
+  runApp(const MaterialApp(home: MySliderScreen()));
+}</code></pre>
+<h3 id="datepicker-выбор-даты">DatePicker (Выбор даты)</h3>
+<p><code>showDatePicker</code> — это функция, которая отображает диалоговое окно для выбора даты.</p>
+<p><strong>Пример:</strong></p>
+<pre class="dart"><code>import &#39;package:flutter/material.dart&#39;;
+
+class MyDatePickerScreen extends StatefulWidget {
+  const MyDatePickerScreen({super.key});
+
+  @override
+  State&lt;MyDatePickerScreen&gt; createState() =&gt; _MyDatePickerScreenState();
+}
+
+class _MyDatePickerScreenState extends State&lt;MyDatePickerScreen&gt; {
+  DateTime _selectedDate = DateTime.now();
+
+  Future&lt;void&gt; _selectDate(BuildContext context) async {
+    final DateTime? picked = await showDatePicker(
+      context: context,
+      initialDate: _selectedDate,
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2101),
+    );
+    if (picked != null &amp;&amp; picked != _selectedDate) {
+      setState(() {
+        _selectedDate = picked;
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text(&quot;Date Picker Example&quot;),
+      ),
+      body: Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Text(&quot;Selected Date: ${_selectedDate.toLocal().toString().split(&#39; &#39;)[0]}&quot;),
+            ElevatedButton(
+              onPressed: () =&gt; _selectDate(context),
+              child: const Text(&quot;Select Date&quot;),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+void main() {
+  runApp(const MaterialApp(home: MyDatePickerScreen()));
+}</code></pre>
+<h3 id="timepicker-выбор-времени">TimePicker (Выбор времени)</h3>
+<p><code>showTimePicker</code> — это функция, которая отображает диалоговое окно для выбора времени.</p>
+<p><strong>Пример:</strong></p>
+<pre class="dart"><code>import &#39;package:flutter/material.dart&#39;;
+
+class MyTimePickerScreen extends StatefulWidget {
+  const MyTimePickerScreen({super.key});
+
+  @override
+  State&lt;MyTimePickerScreen&gt; createState() =&gt; _MyTimePickerScreenState();
+}
+
+class _MyTimePickerScreenState extends State&lt;MyTimePickerScreen&gt; {
+  TimeOfDay _selectedTime = TimeOfDay.now();
+
+  Future&lt;void&gt; _selectTime(BuildContext context) async {
+    final TimeOfDay? picked = await showTimePicker(
+      context: context,
+      initialTime: _selectedTime,
+    );
+    if (picked != null &amp;&amp; picked != _selectedTime) {
+      setState(() {
+        _selectedTime = picked;
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text(&quot;Time Picker Example&quot;),
+      ),
+      body: Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Text(&quot;Selected Time: ${_selectedTime.format(context)}&quot;),
+            ElevatedButton(
+              onPressed: () =&gt; _selectTime(context),
+              child: const Text(&quot;Select Time&quot;),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+void main() {
+  runApp(const MaterialApp(home: MyTimePickerScreen()));
+}</code></pre>
+<h2 id="обработка-событий-и-жестов">4. Обработка событий и жестов</h2>
+<p>Flutter предоставляет различные способы обработки пользовательских взаимодействий, таких как нажатия, перетаскивания и другие жесты.</p>
+<h3 id="onpressed-для-кнопок"><code>onPressed</code> (для кнопок)</h3>
+<p>Как уже было показано, кнопки имеют свойство <code>onPressed</code>, которое принимает функцию, выполняемую при нажатии.</p>
+<h3 id="gesturedetector"><code>GestureDetector</code></h3>
+<p><code>GestureDetector</code> — это виджет, который обнаруживает различные жесты и вызывает соответствующие callback-функции. Он может быть обернут вокруг любого другого виджета.</p>
+<p><strong>Основные свойства:</strong> * <code>onTap</code>: Нажатие (однократное). * <code>onDoubleTap</code>: Двойное нажатие. * <code>onLongPress</code>: Долгое нажатие. * <code>onPanUpdate</code>, <code>onPanStart</code>, <code>onPanEnd</code>: Перетаскивание. * <code>onScaleUpdate</code>, <code>onScaleStart</code>, <code>onScaleEnd</code>: Масштабирование.</p>
+<p><strong>Пример:</strong></p>
+<pre class="dart"><code>import &#39;package:flutter/material.dart&#39;;
+
+class MyGestureDetectorScreen extends StatefulWidget {
+  const MyGestureDetectorScreen({super.key});
+
+  @override
+  State&lt;MyGestureDetectorScreen&gt; createState() =&gt; _MyGestureDetectorScreenState();
+}
+
+class _MyGestureDetectorScreenState extends State&lt;MyGestureDetectorScreen&gt; {
+  String _message = &quot;Tap, double tap, or long press me!&quot;;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text(&quot;GestureDetector Example&quot;),
+      ),
+      body: Center(
+        child: GestureDetector(
+          onTap: () {
+            setState(() {
+              _message = &quot;Tapped!&quot;;
+            });
+          },
+          onDoubleTap: () {
+            setState(() {
+              _message = &quot;Double Tapped!&quot;;
+            });
+          },
+          onLongPress: () {
+            setState(() {
+              _message = &quot;Long Pressed!&quot;;
+            });
+          },
+          child: Container(
+            padding: const EdgeInsets.all(20),
+            color: Colors.blue,
+            child: Text(
+              _message,
+              style: const TextStyle(color: Colors.white, fontSize: 20),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+void main() {
+  runApp(const MaterialApp(home: MyGestureDetectorScreen()));
+}</code></pre>
+<h2 id="формы-и-валидация-ввода">5. Формы и валидация ввода</h2>
+<p>Для создания форм во Flutter обычно используется виджет <code>Form</code> в сочетании с <code>TextFormField</code> и <code>GlobalKey</code> для управления состоянием формы и валидации.</p>
+<h3 id="form-и-textformfield"><code>Form</code> и <code>TextFormField</code></h3>
+<ul>
+<li><strong><code>Form</code></strong>: Контейнер для нескольких полей ввода. Позволяет легко управлять состоянием всех полей формы и выполнять валидацию.</li>
+<li><strong><code>TextFormField</code></strong>: Специализированный <code>TextField</code>, который интегрируется с <code>Form</code> и предоставляет удобные свойства для валидации.</li>
+</ul>
+<p><strong>Основные свойства <code>TextFormField</code>:</strong> * <code>controller</code>: Как и в <code>TextField</code>. * <code>decoration</code>: Как и в <code>TextField</code>. * <code>validator</code>: Функция, которая принимает текущее значение поля и возвращает строку с сообщением об ошибке, если ввод недействителен, или <code>null</code>, если ввод действителен. * <code>onSaved</code>: Callback-функция, вызываемая при сохранении формы.</p>
+<h3 id="globalkey"><code>GlobalKey</code></h3>
+<p><code>GlobalKey&lt;FormState&gt;</code> используется для получения доступа к состоянию <code>Form</code> и вызова методов, таких как <code>validate()</code> и <code>save()</code>.</p>
+<p><strong>Пример:</strong></p>
+<pre class="dart"><code>import &#39;package:flutter/material.dart&#39;;
+
+class MyFormScreen extends StatefulWidget {
+  const MyFormScreen({super.key});
+
+  @override
+  State&lt;MyFormScreen&gt; createState() =&gt; _MyFormScreenState();
+}
+
+class _MyFormScreenState extends State&lt;MyFormScreen&gt; {
+  final _formKey = GlobalKey&lt;FormState&gt;(); // Ключ для доступа к состоянию формы
+  final TextEditingController _emailController = TextEditingController();
+  final TextEditingController _passwordController = TextEditingController();
+
+  @override
+  void dispose() {
+    _emailController.dispose();
+    _passwordController.dispose();
+    super.dispose();
+  }
+
+  void _submitForm() {
+    if (_formKey.currentState!.validate()) {
+      // Если форма валидна, сохраняем данные
+      _formKey.currentState!.save();
+      print(&#39;Email: ${_emailController.text}&#39;);
+      print(&#39;Password: ${_passwordController.text}&#39;);
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text(&#39;Processing Data&#39;)),
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text(&quot;Form Validation Example&quot;),
+      ),
+      body: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Form(
+          key: _formKey, // Привязываем ключ к форме
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              TextFormField(
+                controller: _emailController,
+                decoration: const InputDecoration(
+                  labelText: &quot;Email&quot;,
+                  hintText: &quot;Enter your email&quot;,
+                  border: OutlineInputBorder(),
+                ),
+                keyboardType: TextInputType.emailAddress,
+                validator: (value) {
+                  if (value == null || value.isEmpty) {
+                    return &#39;Please enter your email&#39;;
+                  }
+                  if (!value.contains(&#39;@&#39;)) {
+                    return &#39;Please enter a valid email&#39;;
+                  }
+                  return null;
+                },
+                onSaved: (value) {
+                  // Можно сохранить значение здесь, если не используете контроллер
+                },
+              ),
+              const SizedBox(height: 20),
+              TextFormField(
+                controller: _passwordController,
+                decoration: const InputDecoration(
+                  labelText: &quot;Password&quot;,
+                  hintText: &quot;Enter your password&quot;,
+                  border: OutlineInputBorder(),
+                ),
+                obscureText: true,
+                validator: (value) {
+                  if (value == null || value.isEmpty) {
+                    return &#39;Please enter your password&#39;;
+                  }
+                  if (value.length &lt; 6) {
+                    return &#39;Password must be at least 6 characters long&#39;;
+                  }
+                  return null;
+                },
+                onSaved: (value) {
+                  // Можно сохранить значение здесь
+                },
+              ),
+              const SizedBox(height: 20),
+              Center(
+                child: ElevatedButton(
+                  onPressed: _submitForm,
+                  child: const Text(&quot;Submit&quot;),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+void main() {
+  runApp(const MaterialApp(home: MyFormScreen()));
+}</code></pre>
+<p>Этот пример демонстрирует, как создать простую форму с валидацией для полей email и пароля. При нажатии на кнопку “Submit” форма проверяется на валидность, и если все поля заполнены корректно, данные выводятся в консоль.</p>
+</body>
+</html>

@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>lab_15_16</title>
+  <style>
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    span.underline{text-decoration: underline;}
+    div.column{display: inline-block; vertical-align: top; width: 50%;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    ul.task-list{list-style: none;}
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+  <link rel="stylesheet" href="../style.css" />
+</head>
+<body>
+<h1 id="лабораторная-работа-15-16-работа-с-камерой-и-геолокацией">Лабораторная работа 15-16: Работа с камерой и геолокацией</h1>
+<h2 id="задание-1-сделать-приложение-которое-позволяет-пользователю-выбрать-изображение-из-галереи-или-сделать-снимок-камерой-и-отобразить-его.">Задание 1: Сделать приложение, которое позволяет пользователю выбрать изображение из галереи или сделать снимок камерой и отобразить его.</h2>
+<p><strong>Цель:</strong> Попрактиковаться в использовании пакета <code>image_picker</code>.</p>
+<p><strong>Пошаговый алгоритм:</strong></p>
+<ol type="1">
+<li><p><strong>Создайте новый Flutter-проект:</strong> <code>bash     flutter create image_picker_app     cd image_picker_app</code></p></li>
+<li><p><strong>Откройте проект в вашей IDE</strong>.</p></li>
+<li><p><strong>Добавьте зависимость <code>image_picker</code>:</strong></p>
+<ul>
+<li>Откройте файл <code>pubspec.yaml</code>.</li>
+<li>Добавьте следующую строку в раздел <code>dependencies</code>:</li>
+</ul>
+<div class="sourceCode" id="cb1"><pre class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true"></a><span class="fu">dependencies</span><span class="kw">:</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true"></a><span class="at">  </span><span class="fu">flutter</span><span class="kw">:</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true"></a><span class="at">    </span><span class="fu">sdk</span><span class="kw">:</span><span class="at"> flutter</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true"></a><span class="at">  </span><span class="fu">image_picker</span><span class="kw">:</span><span class="at"> ^1.0.7</span><span class="co"> # Используйте актуальную версию</span></span></code></pre></div>
+<ul>
+<li>Сохраните файл и выполните <code>flutter pub get</code> в терминале.</li>
+</ul></li>
+<li><p><strong>Настройте разрешения для iOS:</strong></p>
+<ul>
+<li>Откройте <code>ios/Runner/Info.plist</code>.</li>
+<li>Добавьте следующие строки перед закрывающим тегом <code>&lt;/dict&gt;</code>:</li>
+</ul>
+<div class="sourceCode" id="cb2"><pre class="sourceCode xml"><code class="sourceCode xml"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true"></a><span class="kw">&lt;key&gt;</span>NSPhotoLibraryUsageDescription<span class="kw">&lt;/key&gt;</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true"></a><span class="kw">&lt;string&gt;</span>This app needs access to your photo library to pick images.<span class="kw">&lt;/string&gt;</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true"></a><span class="kw">&lt;key&gt;</span>NSCameraUsageDescription<span class="kw">&lt;/key&gt;</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true"></a><span class="kw">&lt;string&gt;</span>This app needs access to your camera to take photos.<span class="kw">&lt;/string&gt;</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true"></a><span class="kw">&lt;key&gt;</span>NSMicrophoneUsageDescription<span class="kw">&lt;/key&gt;</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true"></a><span class="kw">&lt;string&gt;</span>This app needs access to your microphone to record videos.<span class="kw">&lt;/string&gt;</span></span></code></pre></div></li>
+<li><p><strong>Измените <code>main.dart</code> для работы с <code>image_picker</code>:</strong></p>
+<ul>
+<li>Замените весь стандартный код в <code>lib/main.dart</code> на следующую структуру <code>StatefulWidget</code>:</li>
+</ul>
+<pre class="dart"><code>import &#39;dart:io&#39;;
+import &#39;package:flutter/material.dart&#39;;
+import &#39;package:image_picker/image_picker.dart&#39;;
+
+void main() {
+  runApp(const MyApp());
+}
+
+class MyApp extends StatelessWidget {
+  const MyApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: &#39;Image Picker App&#39;,
+      theme: ThemeData(
+        primarySwatch: Colors.blueGrey,
+      ),
+      home: const ImagePickerScreen(),
+    );
+  }
+}
+
+class ImagePickerScreen extends StatefulWidget {
+  const ImagePickerScreen({super.key});
+
+  @override
+  State&lt;ImagePickerScreen&gt; createState() =&gt; _ImagePickerScreenState();
+}
+
+class _ImagePickerScreenState extends State&lt;ImagePickerScreen&gt; {
+  File? _imageFile;
+  final ImagePicker _picker = ImagePicker();
+
+  Future&lt;void&gt; _pickImage(ImageSource source) async {
+    final XFile? pickedFile = await _picker.pickImage(source: source);
+
+    if (pickedFile != null) {
+      setState(() {
+        _imageFile = File(pickedFile.path);
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text(&quot;Image Picker Example&quot;),
+      ),
+      body: Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            _imageFile == null
+                ? const Text(&quot;No image selected.&quot;)
+                : Image.file(_imageFile!, height: 200),
+            const SizedBox(height: 20),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceAround,
+              children: [
+                ElevatedButton.icon(
+                  onPressed: () =&gt; _pickImage(ImageSource.camera),
+                  icon: const Icon(Icons.camera_alt),
+                  label: const Text(&quot;Take Photo&quot;),
+                ),
+                ElevatedButton.icon(
+                  onPressed: () =&gt; _pickImage(ImageSource.gallery),
+                  icon: const Icon(Icons.photo_library),
+                  label: const Text(&quot;Pick from Gallery&quot;),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}</code></pre></li>
+<li><p><strong>Запустите приложение</strong> на реальном устройстве или эмуляторе (камера может не работать на некоторых эмуляторах).</p></li>
+</ol>
+<p><strong>Ожидаемый результат:</strong> Приложение с кнопками для выбора изображения из галереи и съемки фото. Выбранное/снятое изображение отображается на экране.</p>
+<h2 id="задание-2-получить-и-отобразить-текущее-местоположение-пользователя-широту-и-долготу.">Задание 2: Получить и отобразить текущее местоположение пользователя (широту и долготу).</h2>
+<p><strong>Цель:</strong> Попрактиковаться в использовании пакета <code>geolocator</code>.</p>
+<p><strong>Пошаговый алгоритм:</strong></p>
+<ol type="1">
+<li><p><strong>Создайте новый Flutter-проект:</strong> <code>bash     flutter create geolocation_app     cd geolocation_app</code></p></li>
+<li><p><strong>Откройте проект в вашей IDE</strong>.</p></li>
+<li><p><strong>Добавьте зависимость <code>geolocator</code>:</strong></p>
+<ul>
+<li>Откройте файл <code>pubspec.yaml</code>.</li>
+<li>Добавьте следующую строку в раздел <code>dependencies</code>:</li>
+</ul>
+<div class="sourceCode" id="cb4"><pre class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true"></a><span class="fu">dependencies</span><span class="kw">:</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true"></a><span class="at">  </span><span class="fu">flutter</span><span class="kw">:</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true"></a><span class="at">    </span><span class="fu">sdk</span><span class="kw">:</span><span class="at"> flutter</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true"></a><span class="at">  </span><span class="fu">geolocator</span><span class="kw">:</span><span class="at"> ^11.0.0</span><span class="co"> # Используйте актуальную версию</span></span></code></pre></div>
+<ul>
+<li>Сохраните файл и выполните <code>flutter pub get</code> в терминале.</li>
+</ul></li>
+<li><p><strong>Настройте разрешения для iOS:</strong></p>
+<ul>
+<li>Откройте <code>ios/Runner/Info.plist</code>.</li>
+<li>Добавьте следующие строки перед закрывающим тегом <code>&lt;/dict&gt;</code>:</li>
+</ul>
+<div class="sourceCode" id="cb5"><pre class="sourceCode xml"><code class="sourceCode xml"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true"></a><span class="kw">&lt;key&gt;</span>NSLocationWhenInUseUsageDescription<span class="kw">&lt;/key&gt;</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true"></a><span class="kw">&lt;string&gt;</span>This app needs access to your location when in use.<span class="kw">&lt;/string&gt;</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true"></a><span class="kw">&lt;key&gt;</span>NSLocationAlwaysUsageDescription<span class="kw">&lt;/key&gt;</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true"></a><span class="kw">&lt;string&gt;</span>This app needs access to your location even when in the background.<span class="kw">&lt;/string&gt;</span></span></code></pre></div></li>
+<li><p><strong>Настройте разрешения для Android:</strong></p>
+<ul>
+<li>Откройте <code>android/app/src/main/AndroidManifest.xml</code>.</li>
+<li>Добавьте следующие строки внутри тега <code>&lt;manifest&gt;</code> (если их нет):</li>
+</ul>
+<div class="sourceCode" id="cb6"><pre class="sourceCode xml"><code class="sourceCode xml"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true"></a><span class="kw">&lt;uses-permission</span><span class="ot"> android:name=</span><span class="st">&quot;android.permission.ACCESS_FINE_LOCATION&quot;</span> <span class="kw">/&gt;</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true"></a><span class="kw">&lt;uses-permission</span><span class="ot"> android:name=</span><span class="st">&quot;android.permission.ACCESS_COARSE_LOCATION&quot;</span> <span class="kw">/&gt;</span></span></code></pre></div></li>
+<li><p><strong>Измените <code>main.dart</code> для работы с <code>geolocator</code>:</strong></p>
+<ul>
+<li>Замените весь стандартный код в <code>lib/main.dart</code> на следующую структуру <code>StatefulWidget</code>:</li>
+</ul>
+<pre class="dart"><code>import &#39;package:flutter/material.dart&#39;;
+import &#39;package:geolocator/geolocator.dart&#39;;
+
+void main() {
+  runApp(const MyApp());
+}
+
+class MyApp extends StatelessWidget {
+  const MyApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: &#39;Geolocation App&#39;,
+      theme: ThemeData(
+        primarySwatch: Colors.teal,
+      ),
+      home: const LocationScreen(),
+    );
+  }
+}
+
+class LocationScreen extends StatefulWidget {
+  const LocationScreen({super.key});
+
+  @override
+  State&lt;LocationScreen&gt; createState() =&gt; _LocationScreenState();
+}
+
+class _LocationScreenState extends State&lt;LocationScreen&gt; {
+  String _locationMessage = &quot;&quot;;
+
+  Future&lt;void&gt; _getCurrentLocation() async {
+    bool serviceEnabled;
+    LocationPermission permission;
+
+    // Проверка, включена ли служба геолокации
+    serviceEnabled = await Geolocator.isLocationServiceEnabled();
+    if (!serviceEnabled) {
+      setState(() {
+        _locationMessage = &quot;Location services are disabled.&quot;;
+      });
+      return;
+    }
+
+    // Проверка разрешений
+    permission = await Geolocator.checkPermission();
+    if (permission == LocationPermission.denied) {
+      permission = await Geolocator.requestPermission();
+      if (permission == LocationPermission.denied) {
+        setState(() {
+          _locationMessage = &quot;Location permissions are denied.&quot;;
+        });
+        return;
+      }
+    }
+
+    if (permission == LocationPermission.deniedForever) {
+      setState(() {
+        _locationMessage = &quot;Location permissions are permanently denied, we cannot request permissions.&quot;;
+      });
+      return;
+    }
+
+    // Получение текущего местоположения
+    try {
+      Position position = await Geolocator.getCurrentPosition(
+        desiredAccuracy: LocationAccuracy.high,
+      );
+      setState(() {
+        _locationMessage = &quot;Latitude: ${position.latitude}, Longitude: ${position.longitude}&quot;;
+      });
+    } catch (e) {
+      setState(() {
+        _locationMessage = &quot;Error getting location: $e&quot;;
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text(&quot;Geolocation Example&quot;),
+      ),
+      body: Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            ElevatedButton.icon(
+              onPressed: _getCurrentLocation,
+              icon: const Icon(Icons.location_on),
+              label: const Text(&quot;Get Current Location&quot;),
+            ),
+            const SizedBox(height: 20),
+            Text(
+              _locationMessage,
+              textAlign: TextAlign.center,
+              style: const TextStyle(fontSize: 18),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}</code></pre></li>
+<li><p><strong>Запустите приложение</strong> на реальном устройстве или эмуляторе с поддержкой геолокации.</p></li>
+</ol>
+<p><strong>Ожидаемый результат:</strong> Приложение с кнопкой. При нажатии на кнопку отображаются текущие координаты пользователя (широта и долгота) или сообщение об ошибке, если доступ к местоположению не предоставлен.</p>
+</body>
+</html>

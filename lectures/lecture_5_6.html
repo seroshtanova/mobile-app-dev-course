@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>lecture_5_6</title>
+  <style>
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    span.underline{text-decoration: underline;}
+    div.column{display: inline-block; vertical-align: top; width: 50%;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    ul.task-list{list-style: none;}
+  </style>
+  <link rel="stylesheet" href="../style.css" />
+</head>
+<body>
+<h1 id="лекция-5-6-виджеты-и-основы-ui">Лекция 5-6: Виджеты и основы UI</h1>
+<h2 id="понятие-виджета-statelesswidget-и-statefulwidget">1. Понятие виджета: StatelessWidget и StatefulWidget</h2>
+<p>Во Flutter весь пользовательский интерфейс (UI) строится из <strong>виджетов (Widgets)</strong>. Виджеты — это строительные блоки, которые описывают, как должен выглядеть и вести себя элемент UI. Они могут быть как видимыми элементами (кнопки, текст, изображения), так и невидимыми (макеты, отступы, контроллеры).</p>
+<p>Существует два основных типа виджетов во Flutter:</p>
+<h3 id="statelesswidget-виджет-без-состояния">StatelessWidget (Виджет без состояния)</h3>
+<ul>
+<li><strong>Определение:</strong> Виджет, который не изменяет свое состояние после создания. Его внешний вид и поведение полностью зависят от параметров, переданных ему при создании (конструктора).</li>
+<li><strong>Когда использовать:</strong> Для статических частей UI, которые не меняются в ответ на действия пользователя или внешние события. Примеры: <code>Text</code>, <code>Icon</code>, <code>Image</code>, <code>AppBar</code>, <code>Padding</code>, <code>Row</code>, <code>Column</code>.</li>
+<li><strong>Жизненный цикл:</strong> <code>StatelessWidget</code> имеет простой жизненный цикл. Он создается, метод <code>build()</code> вызывается один раз для построения UI, и после этого виджет не изменяется, пока не будет перестроен родительским виджетом.</li>
+</ul>
+<p><strong>Пример:</strong></p>
+<pre class="dart"><code>import &#39;package:flutter/material.dart&#39;;
+
+class MyTextWidget extends StatelessWidget {
+  final String text;
+
+  const MyTextWidget({super.key, required this.text});
+
+  @override
+  Widget build(BuildContext context) {
+    return Text(
+      text,
+      style: const TextStyle(fontSize: 24, color: Colors.blue),
+    );
+  }
+}
+
+void main() {
+  runApp(const MaterialApp(
+    home: Scaffold(
+      body: Center(
+        child: MyTextWidget(text: &#39;Hello from StatelessWidget&#39;),
+      ),
+    ),
+  ));
+}</code></pre>
+<h3 id="statefulwidget-виджет-с-состоянием">StatefulWidget (Виджет с состоянием)</h3>
+<ul>
+<li><strong>Определение:</strong> Виджет, который может изменять свое состояние в течение времени жизни. Его внешний вид и поведение могут меняться в ответ на действия пользователя, сетевые события или другие изменения данных.</li>
+<li><strong>Когда использовать:</strong> Для динамических частей UI, которые должны обновляться. Примеры: <code>Checkbox</code>, <code>Slider</code>, <code>TextField</code>, а также виджеты, которые отображают данные, полученные из сети или от пользователя.</li>
+<li><strong>Жизненный цикл:</strong> <code>StatefulWidget</code> состоит из двух частей: самого <code>StatefulWidget</code> и объекта <code>State</code>. Объект <code>State</code> хранит изменяемое состояние и логику виджета. Метод <code>setState()</code> вызывается для уведомления фреймворка о том, что состояние изменилось, и виджет должен быть перестроен.</li>
+</ul>
+<p><strong>Пример:</strong></p>
+<pre class="dart"><code>import &#39;package:flutter/material.dart&#39;;
+
+class CounterWidget extends StatefulWidget {
+  const CounterWidget({super.key});
+
+  @override
+  State&lt;CounterWidget&gt; createState() =&gt; _CounterWidgetState();
+}
+
+class _CounterWidgetState extends State&lt;CounterWidget&gt; {
+  int _counter = 0;
+
+  void _incrementCounter() {
+    setState(() {
+      _counter++;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Text(
+          &#39;Counter: $_counter&#39;,
+          style: const TextStyle(fontSize: 30),
+        ),
+        ElevatedButton(
+          onPressed: _incrementCounter,
+          child: const Text(&#39;Increment&#39;),
+        ),
+      ],
+    );
+  }
+}
+
+void main() {
+  runApp(const MaterialApp(
+    home: Scaffold(
+      body: Center(
+        child: CounterWidget(),
+      ),
+    ),
+  ));
+}</code></pre>
+<h2 id="основные-виджеты-для-макетирования-container-row-column-stack">2. Основные виджеты для макетирования (Container, Row, Column, Stack)</h2>
+<p>Flutter предоставляет мощные виджеты для создания сложных макетов. Они позволяют располагать элементы UI в различных конфигурациях.</p>
+<h3 id="container">Container</h3>
+<p><code>Container</code> — это универсальный виджет, который может содержать другие виджеты и предоставляет широкие возможности для стилизации и позиционирования. Он может быть использован для добавления отступов, полей, границ, фона, теней и трансформаций.</p>
+<p><strong>Основные свойства:</strong> * <code>child</code>: Виджет, который содержится внутри <code>Container</code>. * <code>padding</code>: Внутренние отступы (пространство между содержимым и границей <code>Container</code>). * <code>margin</code>: Внешние отступы (пространство вокруг <code>Container</code>). * <code>color</code>: Цвет фона <code>Container</code>. * <code>decoration</code>: Более сложные декорации, такие как границы, тени, градиенты. Если используется <code>decoration</code>, свойство <code>color</code> должно быть внутри <code>decoration</code>. * <code>width</code>, <code>height</code>: Ширина и высота <code>Container</code>. * <code>alignment</code>: Выравнивание дочернего виджета внутри <code>Container</code>.</p>
+<p><strong>Пример:</strong></p>
+<pre class="dart"><code>Container(
+  margin: const EdgeInsets.all(10.0),
+  padding: const EdgeInsets.all(20.0),
+  color: Colors.blue,
+  child: const Text(
+    &#39;Hello Container&#39;,
+    style: TextStyle(color: Colors.white),
+  ),
+)</code></pre>
+<h3 id="row-ряд">Row (Ряд)</h3>
+<p><code>Row</code> — виджет, который располагает свои дочерние виджеты горизонтально.</p>
+<p><strong>Основные свойства:</strong> * <code>children</code>: Список виджетов, которые будут расположены в ряду. * <code>mainAxisAlignment</code>: Как дочерние виджеты должны быть расположены вдоль главной оси (горизонтально). * <code>start</code>, <code>end</code>, <code>center</code>, <code>spaceBetween</code>, <code>spaceAround</code>, <code>spaceEvenly</code>. * <code>crossAxisAlignment</code>: Как дочерние виджеты должны быть расположены вдоль поперечной оси (вертикально). * <code>start</code>, <code>end</code>, <code>center</code>, <code>stretch</code>, <code>baseline</code>.</p>
+<p><strong>Пример:</strong></p>
+<pre class="dart"><code>Row(
+  mainAxisAlignment: MainAxisAlignment.spaceAround,
+  children: const [
+    Icon(Icons.home),
+    Icon(Icons.star),
+    Icon(Icons.settings),
+  ],
+)</code></pre>
+<h3 id="column-колонка">Column (Колонка)</h3>
+<p><code>Column</code> — виджет, который располагает свои дочерние виджеты вертикально.</p>
+<p><strong>Основные свойства:</strong> * <code>children</code>: Список виджетов, которые будут расположены в колонке. * <code>mainAxisAlignment</code>: Как дочерние виджеты должны быть расположены вдоль главной оси (вертикально). * <code>start</code>, <code>end</code>, <code>center</code>, <code>spaceBetween</code>, <code>spaceAround</code>, <code>spaceEvenly</code>. * <code>crossAxisAlignment</code>: Как дочерние виджеты должны быть расположены вдоль поперечной оси (горизонтально). * <code>start</code>, <code>end</code>, <code>center</code>, <code>stretch</code>, <code>baseline</code>.</p>
+<p><strong>Пример:</strong></p>
+<pre class="dart"><code>Column(
+  mainAxisAlignment: MainAxisAlignment.center,
+  crossAxisAlignment: CrossAxisAlignment.center,
+  children: const [
+    Text(&#39;First item&#39;),
+    Text(&#39;Second item&#39;),
+    Text(&#39;Third item&#39;),
+  ],
+)</code></pre>
+<h3 id="stack-стек">Stack (Стек)</h3>
+<p><code>Stack</code> — виджет, который позволяет располагать виджеты друг над другом (как стопка карт). Виджеты в <code>Stack</code> могут быть позиционированы относительно краев <code>Stack</code>.</p>
+<p><strong>Основные свойства:</strong> * <code>children</code>: Список виджетов, которые будут наложены друг на друга. * <code>alignment</code>: Как дочерние виджеты должны быть выровнены по умолчанию. * <code>fit</code>: Как непозиционированные дочерние виджеты должны заполнять <code>Stack</code>.</p>
+<p><strong>Пример:</strong></p>
+<pre class="dart"><code>Stack(
+  children: &lt;Widget&gt;[
+    Container(
+      width: 100,
+      height: 100,
+      color: Colors.red,
+    ),
+    Positioned(
+      top: 20,
+      left: 20,
+      child: Container(
+        width: 60,
+        height: 60,
+        color: Colors.blue,
+      ),
+    ),
+  ],
+)</code></pre>
+<h2 id="текстовые-виджеты-кнопки-изображения">3. Текстовые виджеты, кнопки, изображения</h2>
+<p>Flutter предоставляет базовые виджеты для отображения текста, интерактивных кнопок и изображений.</p>
+<h3 id="text-текст">Text (Текст)</h3>
+<p><code>Text</code> — виджет для отображения текстовых строк.</p>
+<p><strong>Основные свойства:</strong> * <code>data</code>: Строка текста для отображения. * <code>style</code>: <code>TextStyle</code> для настройки шрифта, размера, цвета, жирности и т.д. * <code>textAlign</code>: Выравнивание текста. * <code>maxLines</code>, <code>overflow</code>: Управление отображением длинного текста.</p>
+<p><strong>Пример:</strong></p>
+<pre class="dart"><code>Text(
+  &#39;This is some text.&#39;,
+  style: TextStyle(
+    fontSize: 20,
+    color: Colors.green,
+    fontWeight: FontWeight.bold,
+  ),
+  textAlign: TextAlign.center,
+)</code></pre>
+<h3 id="кнопки">Кнопки</h3>
+<p>Flutter предлагает несколько типов кнопок:</p>
+<ul>
+<li><strong><code>ElevatedButton</code></strong>: Кнопка с тенью, которая поднимается при нажатии.</li>
+<li><strong><code>TextButton</code></strong>: Простая текстовая кнопка без тени.</li>
+<li><strong><code>OutlinedButton</code></strong>: Кнопка с контуром.</li>
+<li><strong><code>IconButton</code></strong>: Кнопка, содержащая только иконку.</li>
+<li><strong><code>FloatingActionButton</code> (FAB)</strong>: Круглая кнопка, обычно используемая для основного действия на экране.</li>
+</ul>
+<p>Все кнопки имеют свойство <code>onPressed</code>, которое принимает функцию, вызываемую при нажатии.</p>
+<p><strong>Пример:</strong></p>
+<pre class="dart"><code>Column(
+  children: [
+    ElevatedButton(
+      onPressed: () {
+        print(&#39;Elevated Button pressed&#39;);
+      },
+      child: const Text(&#39;Click Me&#39;),
+    ),
+    TextButton(
+      onPressed: () {
+        print(&#39;Text Button pressed&#39;);
+      },
+      child: const Text(&#39;Learn More&#39;),
+    ),
+    IconButton(
+      onPressed: () {
+        print(&#39;Icon Button pressed&#39;);
+      },
+      icon: const Icon(Icons.favorite),
+    ),
+  ],
+)</code></pre>
+<h3 id="image-изображение">Image (Изображение)</h3>
+<p><code>Image</code> — виджет для отображения изображений. Изображения могут быть загружены из различных источников:</p>
+<ul>
+<li><strong><code>Image.asset()</code></strong>: Из локальных ресурсов проекта (папка <code>assets</code>).</li>
+<li><strong><code>Image.network()</code></strong>: Из интернета по URL.</li>
+<li><strong><code>Image.file()</code></strong>: Из файловой системы устройства.</li>
+<li><strong><code>Image.memory()</code></strong>: Из байтов в памяти.</li>
+</ul>
+<p><strong>Основные свойства:</strong> * <code>src</code>: Путь к изображению (для <code>Image.asset</code>, <code>Image.network</code>). * <code>width</code>, <code>height</code>: Ширина и высота изображения. * <code>fit</code>: Как изображение должно быть масштабировано внутри своего контейнера (<code>BoxFit.cover</code>, <code>BoxFit.contain</code>, <code>BoxFit.fill</code> и т.д.).</p>
+<p><strong>Пример:</strong></p>
+<pre class="dart"><code>Column(
+  children: [
+    // Изображение из интернета
+    Image.network(
+      &#39;https://flutter.dev/images/flutter-logo-sharing.png&#39;,
+      width: 100,
+      height: 100,
+    ),
+    // Изображение из локальных ресурсов (предполагается, что оно есть в assets/images/logo.png)
+    // Для этого нужно добавить в pubspec.yaml:
+    // flutter:
+    //   assets:
+    //     - assets/images/
+    Image.asset(
+      &#39;assets/images/logo.png&#39;,
+      width: 100,
+      height: 100,
+    ),
+  ],
+)</code></pre>
+<h2 id="работа-с-отступами-и-выравниванием">4. Работа с отступами и выравниванием</h2>
+<p>Правильное использование отступов и выравнивания критически важно для создания хорошо выглядящего UI.</p>
+<h3 id="padding-внутренние-отступы">Padding (Внутренние отступы)</h3>
+<p><code>Padding</code> — виджет, который добавляет пустое пространство вокруг своего дочернего виджета. Это внутренний отступ.</p>
+<p><strong>Пример:</strong></p>
+<pre class="dart"><code>Padding(
+  padding: const EdgeInsets.all(16.0), // Отступ со всех сторон
+  child: Text(&#39;Text with padding&#39;),
+)
+
+Padding(
+  padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 10.0), // Горизонтальный и вертикальный отступ
+  child: Text(&#39;Text with symmetric padding&#39;),
+)
+
+Padding(
+  padding: const EdgeInsets.only(left: 10.0, top: 5.0), // Отступ только слева и сверху
+  child: Text(&#39;Text with specific padding&#39;),
+)</code></pre>
+<h3 id="margin-внешние-отступы">Margin (Внешние отступы)</h3>
+<p><code>Margin</code> — это внешние отступы, которые добавляются вокруг виджета. Обычно <code>margin</code> задается с помощью виджета <code>Container</code>.</p>
+<p><strong>Пример:</strong></p>
+<pre class="dart"><code>Container(
+  margin: const EdgeInsets.all(10.0),
+  color: Colors.red,
+  child: const Text(&#39;Text in a container with margin&#39;),
+)</code></pre>
+<h3 id="align-выравнивание">Align (Выравнивание)</h3>
+<p><code>Align</code> — виджет, который выравнивает своего дочернего виджета внутри себя.</p>
+<p><strong>Пример:</strong></p>
+<pre class="dart"><code>SizedBox(
+  width: 200,
+  height: 200,
+  child: Align(
+    alignment: Alignment.bottomRight, // Выравнивание в правом нижнем углу
+    child: Text(&#39;Bottom Right&#39;),
+  ),
+)</code></pre>
+<h3 id="center-центрирование">Center (Центрирование)</h3>
+<p><code>Center</code> — виджет, который центрирует своего дочернего виджета.</p>
+<p><strong>Пример:</strong></p>
+<pre class="dart"><code>Center(
+  child: Text(&#39;Centered Text&#39;),
+)</code></pre>
+<h2 id="горячая-перезагрузка-и-горячий-рестарт">5. Горячая перезагрузка и горячий рестарт</h2>
+<p>Эти две функции являются одними из ключевых преимуществ Flutter, значительно ускоряющих процесс разработки.</p>
+<h3 id="горячая-перезагрузка-hot-reload">Горячая перезагрузка (Hot Reload)</h3>
+<ul>
+<li><strong>Что это:</strong> Позволяет мгновенно применять изменения в коде к запущенному приложению без потери текущего состояния UI и данных. Это достигается путем инъекции нового кода в работающую Dart Virtual Machine.</li>
+<li><strong>Когда использовать:</strong> Для быстрых итераций при изменении UI, добавлении новых функций, исправлении ошибок.</li>
+<li><strong>Как использовать:</strong> Просто сохраните файл после внесения изменений. В IDE (VS Code, Android Studio) обычно есть кнопка Hot Reload (иконка молнии).</li>
+</ul>
+<h3 id="горячий-рестарт-hot-restart">Горячий рестарт (Hot Restart)</h3>
+<ul>
+<li><strong>Что это:</strong> Перезапускает приложение с нуля, сбрасывая все состояние, но без полной перекомпиляции и переустановки приложения. Это быстрее, чем полная пересборка.</li>
+<li><strong>Когда использовать:</strong> Когда изменения затрагивают состояние приложения, которое не может быть обновлено с помощью Hot Reload (например, изменения в <code>main()</code> или <code>initState()</code>, глобальные переменные).</li>
+<li><strong>Как использовать:</strong> В IDE обычно есть кнопка Hot Restart (иконка круговой стрелки).</li>
+</ul>
+</body>
+</html>

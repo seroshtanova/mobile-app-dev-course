@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>lab_7_8</title>
+  <style>
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    span.underline{text-decoration: underline;}
+    div.column{display: inline-block; vertical-align: top; width: 50%;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    ul.task-list{list-style: none;}
+  </style>
+  <link rel="stylesheet" href="../style.css" />
+</head>
+<body>
+<h1 id="лабораторная-работа-7-8-интерактивные-элементы-и-обработка-пользовательского-ввода">Лабораторная работа 7-8: Интерактивные элементы и обработка пользовательского ввода</h1>
+<h2 id="задание-1-создать-экран-входа-login-screen-с-полями-для-ввода-email-и-пароля-кнопкой-войти-и-базовой-валидацией.">Задание 1: Создать экран входа (Login Screen) с полями для ввода email и пароля, кнопкой “Войти” и базовой валидацией.</h2>
+<p><strong>Цель:</strong> Попрактиковаться в использовании <code>TextField</code>, <code>ElevatedButton</code> и базовой валидации форм.</p>
+<p><strong>Пошаговый алгоритм:</strong></p>
+<ol type="1">
+<li><p><strong>Создайте новый Flutter-проект:</strong> <code>bash     flutter create login_app     cd login_app</code></p></li>
+<li><p><strong>Откройте проект в вашей IDE</strong>.</p></li>
+<li><p><strong>Очистите <code>main.dart</code>:</strong></p>
+<ul>
+<li>Замените весь стандартный код в <code>lib/main.dart</code> на следующую структуру <code>StatefulWidget</code>:</li>
+</ul>
+<pre class="dart"><code>import &#39;package:flutter/material.dart&#39;;
+
+void main() {
+  runApp(const MyApp());
+}
+
+class MyApp extends StatelessWidget {
+  const MyApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: &#39;Login App&#39;,
+      theme: ThemeData(
+        primarySwatch: Colors.blue,
+      ),
+      home: const LoginScreen(),
+    );
+  }
+}
+
+class LoginScreen extends StatefulWidget {
+  const LoginScreen({super.key});
+
+  @override
+  State&lt;LoginScreen&gt; createState() =&gt; _LoginScreenState();
+}
+
+class _LoginScreenState extends State&lt;LoginScreen&gt; {
+  final _formKey = GlobalKey&lt;FormState&gt;();
+  final TextEditingController _emailController = TextEditingController();
+  final TextEditingController _passwordController = TextEditingController();
+
+  @override
+  void dispose() {
+    _emailController.dispose();
+    _passwordController.dispose();
+    super.dispose();
+  }
+
+  void _submitForm() {
+    if (_formKey.currentState!.validate()) {
+      // Если форма валидна, можно выполнить вход
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(&#39;Logging in with ${_emailController.text}&#39;)),
+      );
+      // В реальном приложении здесь будет логика аутентификации
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text(&#39;Login&#39;),
+      ),
+      body: Center(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(16.0),
+          child: Form(
+            key: _formKey,
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                const Text(
+                  &#39;Welcome Back!&#39;,
+                  style: TextStyle(fontSize: 32, fontWeight: FontWeight.bold),
+                ),
+                const SizedBox(height: 40),
+                TextFormField(
+                  controller: _emailController,
+                  decoration: const InputDecoration(
+                    labelText: &#39;Email&#39;,
+                    hintText: &#39;Enter your email&#39;,
+                    border: OutlineInputBorder(),
+                    prefixIcon: Icon(Icons.email),
+                  ),
+                  keyboardType: TextInputType.emailAddress,
+                  validator: (value) {
+                    if (value == null || value.isEmpty) {
+                      return &#39;Please enter your email&#39;;
+                    }
+                    if (!value.contains(&#39;@&#39;)) {
+                      return &#39;Please enter a valid email&#39;;
+                    }
+                    return null;
+                  },
+                ),
+                const SizedBox(height: 20),
+                TextFormField(
+                  controller: _passwordController,
+                  decoration: const InputDecoration(
+                    labelText: &#39;Password&#39;,
+                    hintText: &#39;Enter your password&#39;,
+                    border: OutlineInputBorder(),
+                    prefixIcon: Icon(Icons.lock),
+                  ),
+                  obscureText: true,
+                  validator: (value) {
+                    if (value == null || value.isEmpty) {
+                      return &#39;Please enter your password&#39;;
+                    }
+                    if (value.length &lt; 6) {
+                      return &#39;Password must be at least 6 characters long&#39;;
+                    }
+                    return null;
+                  },
+                ),
+                const SizedBox(height: 40),
+                SizedBox(
+                  width: double.infinity,
+                  height: 50,
+                  child: ElevatedButton(
+                    onPressed: _submitForm,
+                    child: const Text(
+                      &#39;Login&#39;,
+                      style: TextStyle(fontSize: 18),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}</code></pre></li>
+<li><p><strong>Запустите приложение</strong> и проверьте функциональность.</p></li>
+</ol>
+<p><strong>Ожидаемый результат:</strong> Экран входа с двумя полями ввода (email и пароль), кнопкой “Войти”. При попытке входа с пустыми или некорректными данными должны отображаться сообщения об ошибках валидации.</p>
+<h2 id="задание-2-создать-экран-с-переключателем-switch-для-включениявыключения-уведомлений-и-отображением-текущего-статуса.">Задание 2: Создать экран с переключателем (Switch) для включения/выключения уведомлений и отображением текущего статуса.</h2>
+<p><strong>Цель:</strong> Попрактиковаться в использовании <code>Switch</code> и обновлении состояния <code>StatefulWidget</code>.</p>
+<p><strong>Пошаговый алгоритм:</strong></p>
+<ol type="1">
+<li><p><strong>Создайте новый Flutter-проект:</strong> <code>bash     flutter create notification_settings_app     cd notification_settings_app</code></p></li>
+<li><p><strong>Откройте проект в вашей IDE</strong>.</p></li>
+<li><p><strong>Очистите <code>main.dart</code>:</strong></p>
+<ul>
+<li>Замените весь стандартный код в <code>lib/main.dart</code> на следующую структуру <code>StatefulWidget</code>:</li>
+</ul>
+<pre class="dart"><code>import &#39;package:flutter/material.dart&#39;;
+
+void main() {
+  runApp(const MyApp());
+}
+
+class MyApp extends StatelessWidget {
+  const MyApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: &#39;Notification Settings&#39;,
+      theme: ThemeData(
+        primarySwatch: Colors.green,
+      ),
+      home: const NotificationSettingsScreen(),
+    );
+  }
+}
+
+class NotificationSettingsScreen extends StatefulWidget {
+  const NotificationSettingsScreen({super.key});
+
+  @override
+  State&lt;NotificationSettingsScreen&gt; createState() =&gt; _NotificationSettingsScreenState();
+}
+
+class _NotificationSettingsScreenState extends State&lt;NotificationSettingsScreen&gt; {
+  bool _notificationsEnabled = true; // Начальное состояние
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text(&#39;Notification Settings&#39;),
+      ),
+      body: Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                const Text(
+                  &#39;Enable Notifications&#39;,
+                  style: TextStyle(fontSize: 20),
+                ),
+                Switch(
+                  value: _notificationsEnabled,
+                  onChanged: (bool newValue) {
+                    setState(() {
+                      _notificationsEnabled = newValue;
+                    });
+                  },
+                ),
+              ],
+            ),
+            const SizedBox(height: 20),
+            Text(
+              _notificationsEnabled ? &#39;Notifications are ON&#39; : &#39;Notifications are OFF&#39;,
+              style: TextStyle(
+                fontSize: 24,
+                fontWeight: FontWeight.bold,
+                color: _notificationsEnabled ? Colors.green : Colors.red,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}</code></pre></li>
+<li><p><strong>Запустите приложение</strong> и проверьте функциональность.</p></li>
+</ol>
+<p><strong>Ожидаемый результат:</strong> Экран с переключателем “Enable Notifications” и текстом, который динамически меняется, отображая текущий статус уведомлений (включены/выключены) и меняя цвет в зависимости от статуса.</p>
+<h2 id="задание-3-реализовать-экран-с-ползунком-slider-для-выбора-уровня-громкости-от-0-до-100-и-отображением-выбранного-значения.">Задание 3: Реализовать экран с ползунком (Slider) для выбора уровня громкости (от 0 до 100) и отображением выбранного значения.</h2>
+<p><strong>Цель:</strong> Попрактиковаться в использовании <code>Slider</code> и отображении динамически изменяющихся значений.</p>
+<p><strong>Пошаговый алгоритм:</strong></p>
+<ol type="1">
+<li><p><strong>Создайте новый Flutter-проект:</strong> <code>bash     flutter create volume_slider_app     cd volume_slider_app</code></p></li>
+<li><p><strong>Откройте проект в вашей IDE</strong>.</p></li>
+<li><p><strong>Очистите <code>main.dart</code>:</strong></p>
+<ul>
+<li>Замените весь стандартный код в <code>lib/main.dart</code> на следующую структуру <code>StatefulWidget</code>:</li>
+</ul>
+<pre class="dart"><code>import &#39;package:flutter/material.dart&#39;;
+
+void main() {
+  runApp(const MyApp());
+}
+
+class MyApp extends StatelessWidget {
+  const MyApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: &#39;Volume Slider App&#39;,
+      theme: ThemeData(
+        primarySwatch: Colors.orange,
+      ),
+      home: const VolumeSliderScreen(),
+    );
+  }
+}
+
+class VolumeSliderScreen extends StatefulWidget {
+  const VolumeSliderScreen({super.key});
+
+  @override
+  State&lt;VolumeSliderScreen&gt; createState() =&gt; _VolumeSliderScreenState();
+}
+
+class _VolumeSliderScreenState extends State&lt;VolumeSliderScreen&gt; {
+  double _currentVolume = 50; // Начальное значение громкости
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text(&#39;Volume Control&#39;),
+      ),
+      body: Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            const Text(
+              &#39;Adjust Volume&#39;,
+              style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 30),
+            Slider(
+              value: _currentVolume,
+              min: 0,
+              max: 100,
+              divisions: 100, // 100 делений для значений от 0 до 100
+              label: _currentVolume.round().toString(),
+              onChanged: (double newValue) {
+                setState(() {
+                  _currentVolume = newValue;
+                });
+              },
+            ),
+            const SizedBox(height: 20),
+            Text(
+              &#39;Volume: ${_currentVolume.round()}&#39;,
+              style: const TextStyle(fontSize: 28),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}</code></pre></li>
+<li><p><strong>Запустите приложение</strong> и проверьте функциональность.</p></li>
+</ol>
+<p><strong>Ожидаемый результат:</strong> Экран с ползунком, который позволяет выбрать значение громкости от 0 до 100. Над ползунком отображается текущее выбранное значение, которое обновляется в реальном времени при перемещении ползунка.</p>
+</body>
+</html>

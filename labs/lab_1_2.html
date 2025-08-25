@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>lab_1_2</title>
+  <style>
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    span.underline{text-decoration: underline;}
+    div.column{display: inline-block; vertical-align: top; width: 50%;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    ul.task-list{list-style: none;}
+  </style>
+  <link rel="stylesheet" href="../style.css" />
+</head>
+<body>
+<h1 id="лабораторная-работа-1-2-введение-в-мобильную-разработку-и-flutter">Лабораторная работа 1-2: Введение в мобильную разработку и Flutter</h1>
+<h2 id="задание-1-установка-flutter-sdk-и-настройка-среды-разработки">Задание 1: Установка Flutter SDK и настройка среды разработки</h2>
+<p><strong>Цель:</strong> Установить Flutter SDK, настроить среду разработки (VS Code или Android Studio) и убедиться, что все готово для создания Flutter-приложений.</p>
+<p><strong>Пошаговый алгоритм:</strong></p>
+<ol type="1">
+<li><strong>Скачайте Flutter SDK:</strong>
+<ul>
+<li>Перейдите на официальный сайт Flutter: <a href="https://flutter.dev/docs/get-started/install">flutter.dev/docs/get-started/install</a></li>
+<li>Выберите вашу операционную систему (Windows, macOS или Linux).</li>
+<li>Скачайте архив с Flutter SDK.</li>
+</ul></li>
+<li><strong>Распакуйте архив:</strong>
+<ul>
+<li>Создайте папку для Flutter (например, <code>C:\flutter</code> на Windows или <code>~/flutter</code> на macOS/Linux).</li>
+<li>Распакуйте скачанный архив в эту папку.</li>
+</ul></li>
+<li><strong>Добавьте Flutter в PATH:</strong>
+<ul>
+<li><strong>Windows:</strong>
+<ul>
+<li>В поиске Windows найдите “Изменение системных переменных среды”.</li>
+<li>Нажмите “Переменные среды”.</li>
+<li>В разделе “Системные переменные” найдите переменную <code>Path</code> и нажмите “Изменить”.</li>
+<li>Нажмите “Создать” и добавьте полный путь к папке <code>flutter\bin</code> (например, <code>C:\flutter\bin</code>).</li>
+<li>Нажмите “ОК” во всех окнах.</li>
+</ul></li>
+<li><strong>macOS/Linux:</strong>
+<ul>
+<li>Откройте терминал.</li>
+<li>Откройте файл конфигурации вашей оболочки (например, <code>~/.bashrc</code>, <code>~/.zshrc</code> или <code>~/.profile</code>).</li>
+<li>Добавьте в конец файла следующую строку, заменив <code>[ПУТЬ_К_ВАШЕЙ_ПАПКЕ_FLUTTER]</code> на ваш путь: <code>bash     export PATH="$PATH:[ПУТЬ_К_ВАШЕЙ_ПАПКЕ_FLUTTER]/bin"</code></li>
+<li>Сохраните файл и выполните команду <code>source ~/.bashrc</code> (или соответствующий файл).</li>
+</ul></li>
+</ul></li>
+<li><strong>Проверьте установку:</strong>
+<ul>
+<li>Откройте новый терминал.</li>
+<li>Выполните команду: <code>bash     flutter doctor</code></li>
+<li>Эта команда проверит вашу систему и покажет, что еще нужно установить или настроить. Обратите внимание на разделы <code>Android toolchain</code> и <code>Android Studio</code> (или <code>VS Code</code>).</li>
+</ul></li>
+<li><strong>Настройте среду разработки (VS Code):</strong>
+<ul>
+<li>Установите Visual Studio Code с официального сайта: <a href="https://code.visualstudio.com/">code.visualstudio.com</a></li>
+<li>Откройте VS Code, перейдите в раздел Extensions (Ctrl+Shift+X).</li>
+<li>Найдите и установите плагин “Flutter”. Он автоматически установит и плагин “Dart”.</li>
+</ul></li>
+<li><strong>Настройте среду разработки (Android Studio):</strong>
+<ul>
+<li>Установите Android Studio с официального сайта: <a href="https://developer.android.com/studio">developer.android.com/studio</a></li>
+<li>Откройте Android Studio, перейдите в <code>File &gt; Settings &gt; Plugins</code> (на macOS: <code>Android Studio &gt; Preferences &gt; Plugins</code>).</li>
+<li>В Marketplace найдите и установите плагин “Flutter”. Согласитесь на установку плагина “Dart”.</li>
+<li>Перезапустите Android Studio.</li>
+</ul></li>
+<li><strong>Настройте эмулятор Android:</strong>
+<ul>
+<li>В Android Studio перейдите в <code>Tools &gt; Device Manager</code> (или <code>AVD Manager</code>).</li>
+<li>Нажмите “Create device”.</li>
+<li>Выберите устройство (например, Pixel 4) и нажмите “Next”.</li>
+<li>Выберите образ системы (например, API 30) и нажмите “Next”.</li>
+<li>Нажмите “Finish”.</li>
+</ul></li>
+<li><strong>Финальная проверка:</strong>
+<ul>
+<li>Снова выполните <code>flutter doctor</code> в терминале. Убедитесь, что все пункты отмечены галочками (кроме Xcode, если вы не на macOS).</li>
+</ul></li>
+</ol>
+<h2 id="задание-2-создание-и-запуск-первого-flutter-приложения-hello-world">Задание 2: Создание и запуск первого Flutter-приложения “Hello World”</h2>
+<p><strong>Цель:</strong> Создать новое Flutter-приложение, запустить его на эмуляторе и изменить его, чтобы оно отображало “Hello World!”.</p>
+<p><strong>Пошаговый алгоритм:</strong></p>
+<ol type="1">
+<li><strong>Создайте новый проект:</strong>
+<ul>
+<li><strong>Через терминал:</strong> <code>bash     flutter create hello_world_app     cd hello_world_app</code></li>
+<li><strong>Через VS Code:</strong>
+<ul>
+<li>Нажмите <code>Ctrl+Shift+P</code>, введите “Flutter: New Project”, выберите “Application”.</li>
+<li>Выберите папку и введите имя проекта <code>hello_world_app</code>.</li>
+</ul></li>
+<li><strong>Через Android Studio:</strong>
+<ul>
+<li><code>File &gt; New &gt; New Flutter Project</code>, выберите “Flutter Application”, введите имя проекта <code>hello_world_app</code>.</li>
+</ul></li>
+</ul></li>
+<li><strong>Откройте проект:</strong>
+<ul>
+<li>Откройте папку <code>hello_world_app</code> в VS Code или Android Studio.</li>
+</ul></li>
+<li><strong>Запустите эмулятор:</strong>
+<ul>
+<li>В Android Studio запустите эмулятор из Device Manager.</li>
+<li>В VS Code выберите эмулятор в правом нижнем углу.</li>
+</ul></li>
+<li><strong>Запустите приложение:</strong>
+<ul>
+<li><strong>Через терминал:</strong> <code>flutter run</code></li>
+<li><strong>Через VS Code:</strong> Нажмите <code>F5</code>.</li>
+<li><strong>Через Android Studio:</strong> Нажмите зеленую кнопку “Run”.</li>
+</ul></li>
+<li><strong>Измените код:</strong>
+<ul>
+<li><p>Откройте файл <code>lib/main.dart</code>.</p></li>
+<li><p>Замените весь код в этом файле на следующий:</p>
+<pre class="dart"><code>import &#39;package:flutter/material.dart&#39;;
+
+void main() {
+  runApp(const MyApp());
+}
+
+class MyApp extends StatelessWidget {
+  const MyApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: &#39;Hello Flutter&#39;,
+      home: Scaffold(
+        appBar: AppBar(
+          title: const Text(&#39;My First App&#39;),
+        ),
+        body: const Center(
+          child: Text(
+            &#39;Hello World!&#39;,
+            style: TextStyle(fontSize: 24, color: Colors.blue),
+          ),
+        ),
+      ),
+    );
+  }
+}</code></pre></li>
+</ul></li>
+<li><strong>Проверьте результат:</strong>
+<ul>
+<li>Сохраните файл <code>main.dart</code>.</li>
+<li>Благодаря Hot Reload, приложение на эмуляторе должно автоматически обновиться и показать “Hello World!” синего цвета.</li>
+</ul></li>
+</ol>
+<h2 id="задание-3-изменение-текста-и-цвета-в-приложении-hello-world">Задание 3: Изменение текста и цвета в приложении “Hello World”</h2>
+<p><strong>Цель:</strong> Попрактиковаться в изменении UI-элементов в Flutter.</p>
+<p><strong>Пошаговый алгоритм:</strong></p>
+<ol type="1">
+<li><p><strong>Откройте проект <code>hello_world_app</code></strong>.</p></li>
+<li><p><strong>Измените текст:</strong></p>
+<ul>
+<li>В файле <code>lib/main.dart</code> найдите виджет <code>Text</code> с текстом “Hello World!”.</li>
+<li>Измените текст на “Welcome to Flutter!”.</li>
+</ul></li>
+<li><p><strong>Измените цвет текста:</strong></p>
+<ul>
+<li>В виджете <code>Text</code> найдите свойство <code>style</code>.</li>
+<li>Измените <code>color: Colors.blue</code> на <code>color: Colors.red</code>.</li>
+</ul></li>
+<li><p><strong>Измените заголовок AppBar:</strong></p>
+<ul>
+<li>Найдите виджет <code>AppBar</code> и его свойство <code>title</code>.</li>
+<li>Измените текст в <code>Text</code> с “My First App” на “Flutter Basics”.</li>
+</ul></li>
+<li><p><strong>Сохраните файл и проверьте результат:</strong></p>
+<ul>
+<li>Приложение на эмуляторе должно обновиться и показать новые текст и цвета.</li>
+</ul></li>
+</ol>
+<p><strong>Ожидаемый результат:</strong> Приложение с заголовком “Flutter Basics” и текстом “Welcome to Flutter!” красного цвета по центру экрана.</p>
+</body>
+</html>

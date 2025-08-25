@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>lecture_21_22</title>
+  <style>
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    span.underline{text-decoration: underline;}
+    div.column{display: inline-block; vertical-align: top; width: 50%;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    ul.task-list{list-style: none;}
+  </style>
+  <link rel="stylesheet" href="../style.css" />
+</head>
+<body>
+<h1 id="лекция-21-22-продвинутый-uiux">Лекция 21-22: Продвинутый UI/UX</h1>
+<h2 id="адаптивный-дизайн-и-отзывчивый-ui">1. Адаптивный дизайн и отзывчивый UI</h2>
+<p>В мире мобильных устройств существует огромное разнообразие размеров экранов, разрешений и ориентаций (портретная/альбомная). Создание приложений, которые выглядят и работают хорошо на всех этих устройствах, требует использования принципов <strong>адаптивного дизайна (Adaptive Design)</strong> и <strong>отзывчивого UI (Responsive UI)</strong>.</p>
+<h3 id="основные-концепции">Основные концепции:</h3>
+<ul>
+<li><strong>Адаптивный дизайн:</strong> Приложение адаптируется к различным размерам экрана, предоставляя разные макеты или компоненты для разных устройств (например, отдельный макет для планшетов).</li>
+<li><strong>Отзывчивый UI:</strong> Элементы UI динамически изменяют свой размер и расположение в зависимости от доступного пространства, сохраняя при этом один и тот же макет.</li>
+</ul>
+<h3 id="инструменты-flutter-для-адаптивногоотзывчивого-дизайна">Инструменты Flutter для адаптивного/отзывчивого дизайна:</h3>
+<ol type="1">
+<li><p><strong><code>MediaQuery</code>:</strong> Позволяет получить информацию о текущем медиа-запросе (размер экрана, ориентация, плотность пикселей и т.д.).</p>
+<pre class="dart"><code>// Получение ширины и высоты экрана
+double screenWidth = MediaQuery.of(context).size.width;
+double screenHeight = MediaQuery.of(context).size.height;
+
+// Проверка ориентации
+bool isPortrait = MediaQuery.of(context).orientation == Orientation.portrait;</code></pre></li>
+<li><p><strong><code>LayoutBuilder</code>:</strong> Позволяет строить виджеты в зависимости от доступных ограничений (constraints) родительского виджета. Это особенно полезно, когда виджет должен адаптироваться к части экрана, а не ко всему экрану. <code>dart     LayoutBuilder(       builder: (BuildContext context, BoxConstraints constraints) {         if (constraints.maxWidth &gt; 600) {           return const Text("Large Screen Layout");         } else {           return const Text("Small Screen Layout");         }       },     )</code></p></li>
+<li><p><strong><code>FractionallySizedBox</code>:</strong> Позволяет задавать размер дочернего виджета как долю от доступного пространства. <code>dart     FractionallySizedBox(       widthFactor: 0.8, // Занимает 80% ширины родителя       heightFactor: 0.5, // Занимает 50% высоты родителя       child: Container(color: Colors.blue),     )</code></p></li>
+<li><p><strong><code>Expanded</code> и <code>Flexible</code>:</strong> Используются внутри <code>Row</code> или <code>Column</code> для распределения доступного пространства между дочерними элементами.</p>
+<ul>
+<li><code>Expanded</code>: Заставляет дочерний виджет заполнить все доступное пространство.</li>
+<li><code>Flexible</code>: Позволяет дочернему виджету занимать только необходимое пространство, но при этом может быть расширен.</li>
+</ul></li>
+<li><p><strong><code>AspectRatio</code>:</strong> Позволяет задать фиксированное соотношение сторон для виджета, независимо от его размера.</p></li>
+<li><p><strong><code>OrientationBuilder</code>:</strong> Позволяет строить виджеты в зависимости от текущей ориентации устройства.</p></li>
+</ol>
+<p><strong>Пример адаптивного UI с <code>LayoutBuilder</code>:</strong></p>
+<pre class="dart"><code>import &#39;package:flutter/material.dart&#39;;
+
+class ResponsiveLayoutScreen extends StatelessWidget {
+  const ResponsiveLayoutScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text(&#39;Responsive Layout Example&#39;),
+      ),
+      body: Center(
+        child: LayoutBuilder(
+          builder: (BuildContext context, BoxConstraints constraints) {
+            if (constraints.maxWidth &gt; 600) {
+              // Макет для широких экранов (например, планшетов в альбомной ориентации)
+              return Row(
+                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                children: [
+                  Container(
+                    width: 200,
+                    height: 200,
+                    color: Colors.blue,
+                    child: const Center(child: Text(&#39;Widget A&#39;, style: TextStyle(color: Colors.white))),
+                  ),
+                  Container(
+                    width: 200,
+                    height: 200,
+                    color: Colors.green,
+                    child: const Center(child: Text(&#39;Widget B&#39;, style: TextStyle(color: Colors.white))),
+                  ),
+                ],
+              );
+            } else {
+              // Макет для узких экранов (например, телефонов)
+              return Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Container(
+                    width: 150,
+                    height: 150,
+                    color: Colors.blue,
+                    child: const Center(child: Text(&#39;Widget A&#39;, style: TextStyle(color: Colors.white))),
+                  ),
+                  const SizedBox(height: 20),
+                  Container(
+                    width: 150,
+                    height: 150,
+                    color: Colors.green,
+                    child: const Center(child: Text(&#39;Widget B&#39;, style: TextStyle(color: Colors.white))),
+                  ),
+                ],
+              );
+            }
+          },
+        ),
+      ),
+    );
+  }
+}
+
+void main() {
+  runApp(const MaterialApp(home: ResponsiveLayoutScreen()));
+}</code></pre>
+<h2 id="slivers-гибкие-прокручиваемые-списки">2. Slivers: гибкие прокручиваемые списки</h2>
+<p><strong>Slivers</strong> — это продвинутые прокручиваемые виджеты во Flutter, которые позволяют создавать сложные прокручиваемые эффекты, такие как сжимающиеся заголовки (collapsible app bars), прокручиваемые списки с различными типами элементов и многое другое. Они дают гораздо больший контроль над тем, как элементы ведут себя при прокрутке, по сравнению с обычными <code>ListView</code> или <code>GridView</code>.</p>
+<h3 id="основные-slivers">Основные Slivers:</h3>
+<ul>
+<li><strong><code>CustomScrollView</code>:</strong> Основной виджет для работы со Slivers. Он принимает список <code>Sliver</code> в своем свойстве <code>slivers</code>.</li>
+<li><strong><code>SliverAppBar</code>:</strong> Аппбар, который может сжиматься или расширяться при прокрутке.</li>
+<li><strong><code>SliverList</code>:</strong> Эквивалент <code>ListView.builder</code> для Slivers.</li>
+<li><strong><code>SliverGrid</code>:</strong> Эквивалент <code>GridView.builder</code> для Slivers.</li>
+<li><strong><code>SliverToBoxAdapter</code>:</strong> Позволяет вставить обычный (не-Sliver) виджет в <code>CustomScrollView</code>.</li>
+<li><strong><code>SliverFillRemaining</code>:</strong> Заполняет оставшееся пространство в <code>CustomScrollView</code>.</li>
+</ul>
+<p><strong>Пример использования Slivers (<code>CustomScrollView</code> с <code>SliverAppBar</code> и <code>SliverList</code>):</strong></p>
+<pre class="dart"><code>import &#39;package:flutter/material.dart&#39;;
+
+class SliversScreen extends StatelessWidget {
+  const SliversScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: CustomScrollView(
+        slivers: &lt;Widget&gt;[
+          SliverAppBar(
+            expandedHeight: 200.0, // Высота аппбара при раскрытии
+            floating: false, // Аппбар не исчезает при прокрутке вниз
+            pinned: true, // Аппбар остается видимым при прокрутке вверх
+            flexibleSpace: FlexibleSpaceBar(
+              title: const Text(&#39;Sliver AppBar Example&#39;),
+              background: Image.network(
+                &#39;https://picsum.photos/800/400?random=1&#39;, // Пример фонового изображения
+                fit: BoxFit.cover,
+              ),
+            ),
+          ),
+          SliverList(
+            delegate: SliverChildBuilderDelegate(
+              (BuildContext context, int index) {
+                return Container(
+                  color: index.isEven ? Colors.white : Colors.grey[200],
+                  height: 100.0,
+                  child: Center(
+                    child: Text(&#39;Item $index&#39;, style: const TextStyle(fontSize: 24)),
+                  ),
+                );
+              },
+              childCount: 50, // Количество элементов в списке
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+void main() {
+  runApp(const MaterialApp(home: SliversScreen()));
+}</code></pre>
+<h2 id="кастомная-отрисовка-с-custompainter">3. Кастомная отрисовка с <code>CustomPainter</code></h2>
+<p>Когда стандартные виджеты или композиция не могут обеспечить необходимый уровень контроля над отрисовкой, можно использовать <code>CustomPainter</code>. Он позволяет рисовать произвольные формы, линии, текст и изображения непосредственно на холсте (Canvas).</p>
+<h3 id="основные-компоненты">Основные компоненты:</h3>
+<ul>
+<li><strong><code>CustomPaint</code>:</strong> Виджет, который принимает <code>CustomPainter</code> и <code>CustomPainter</code> для отрисовки.</li>
+<li><strong><code>CustomPainter</code>:</strong> Абстрактный класс, который вы должны реализовать. Он имеет два основных метода:
+<ul>
+<li><code>paint(Canvas canvas, Size size)</code>: Здесь вы выполняете всю отрисовку, используя объект <code>Canvas</code>.</li>
+<li><code>shouldRepaint(covariant CustomPainter oldDelegate)</code>: Определяет, нужно ли перерисовывать виджет при изменении его свойств. Возвращает <code>true</code>, если нужна перерисовка.</li>
+</ul></li>
+</ul>
+<h3 id="canvas-и-paint"><code>Canvas</code> и <code>Paint</code>:</h3>
+<ul>
+<li><strong><code>Canvas</code>:</strong> Предоставляет методы для рисования (например, <code>drawLine</code>, <code>drawRect</code>, <code>drawCircle</code>, <code>drawPath</code>, <code>drawImage</code>).</li>
+<li><strong><code>Paint</code>:</strong> Определяет, как будет рисоваться (цвет, стиль, толщина линии, заливка).</li>
+</ul>
+<p><strong>Пример использования <code>CustomPainter</code> (рисование круга и линии):</strong></p>
+<pre class="dart"><code>import &#39;package:flutter/material.dart&#39;;
+import &#39;dart:math&#39; as math;
+
+class MyCustomPainter extends CustomPainter {
+  final double animationValue;
+
+  MyCustomPainter(this.animationValue);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paintCircle = Paint()
+      ..color = Colors.blue.withOpacity(0.7)
+      ..style = PaintingStyle.fill;
+
+    final paintLine = Paint()
+      ..color = Colors.red
+      ..strokeWidth = 5.0
+      ..style = PaintingStyle.stroke
+      ..strokeCap = StrokeCap.round;
+
+    // Рисуем круг в центре
+    final center = Offset(size.width / 2, size.height / 2);
+    final radius = size.width * 0.4 * animationValue; // Анимируем радиус
+    canvas.drawCircle(center, radius, paintCircle);
+
+    // Рисуем линию, исходящую из центра
+    final lineLength = size.width * 0.3;
+    final endPoint = Offset(
+      center.dx + lineLength * math.cos(animationValue * 2 * math.pi), // Анимируем угол
+      center.dy + lineLength * math.sin(animationValue * 2 * math.pi),
+    );
+    canvas.drawLine(center, endPoint, paintLine);
+
+    // Рисуем текст
+    final textPainter = TextPainter(
+      text: TextSpan(
+        text: &#39;Flutter Custom Paint&#39;,
+        style: TextStyle(
+          color: Colors.black,
+          fontSize: 20.0,
+          fontWeight: FontWeight.bold,
+        ),
+      ),
+      textDirection: TextDirection.ltr,
+    );
+    textPainter.layout(minWidth: 0, maxWidth: size.width);
+    textPainter.paint(canvas, Offset(center.dx - textPainter.width / 2, center.dy + radius + 10));
+  }
+
+  @override
+  bool shouldRepaint(covariant MyCustomPainter oldDelegate) {
+    return oldDelegate.animationValue != animationValue;
+  }
+}
+
+class CustomPaintScreen extends StatefulWidget {
+  const CustomPaintScreen({super.key});
+
+  @override
+  State&lt;CustomPaintScreen&gt; createState() =&gt; _CustomPaintScreenState();
+}
+
+class _CustomPaintScreenState extends State&lt;CustomPaintScreen&gt; with SingleTickerProviderStateMixin {
+  late AnimationController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      duration: const Duration(seconds: 3),
+      vsync: this,
+    )..repeat(reverse: true);
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text(&#39;Custom Painter Example&#39;),
+      ),
+      body: Center(
+        child: AnimatedBuilder(
+          animation: _controller,
+          builder: (context, child) {
+            return CustomPaint(
+              size: Size(MediaQuery.of(context).size.width * 0.8, MediaQuery.of(context).size.width * 0.8), // Задаем размер холста
+              painter: MyCustomPainter(_controller.value),
+            );
+          },
+        ),
+      ),
+    );
+  }
+}
+
+void main() {
+  runApp(const MaterialApp(home: CustomPaintScreen()));
+}</code></pre>
+</body>
+</html>

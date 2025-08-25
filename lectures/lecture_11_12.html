@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>lecture_11_12</title>
+  <style>
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    span.underline{text-decoration: underline;}
+    div.column{display: inline-block; vertical-align: top; width: 50%;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    ul.task-list{list-style: none;}
+  </style>
+  <link rel="stylesheet" href="../style.css" />
+</head>
+<body>
+<h1 id="лекция-11-12-управление-состоянием">Лекция 11-12: Управление состоянием</h1>
+<h2 id="понятие-состояния-в-flutter">1. Понятие состояния в Flutter</h2>
+<p>В Flutter <strong>состояние (state)</strong> — это данные, которые могут изменяться в течение жизни виджета и влиять на его внешний вид или поведение. Управление состоянием является одной из ключевых концепций в разработке Flutter-приложений, поскольку оно определяет, как данные передаются и обновляются в UI.</p>
+<p>Как мы уже знаем, виджеты во Flutter бывают двух типов: * <strong>StatelessWidget:</strong> Виджеты без состояния. Их внешний вид зависит только от параметров, переданных при создании. Они не могут изменяться после построения. * <strong>StatefulWidget:</strong> Виджеты с состоянием. Они могут изменять свое состояние в ответ на события (например, действия пользователя, сетевые запросы) и перестраивать свой UI.</p>
+<p>Для простых приложений <code>StatefulWidget</code> и его метод <code>setState()</code> вполне достаточны для управления состоянием. Однако, по мере роста сложности приложения, управление состоянием становится более сложным. Данные могут потребоваться во многих частях приложения, и передача их через множество виджетов (prop drilling) становится неудобной и ведет к трудноподдерживаемому коду.</p>
+<p>Поэтому для более сложных сценариев используются различные <strong>паттерны управления состоянием</strong>.</p>
+<h2 id="простейшие-подходы-setstate-inheritedwidget">2. Простейшие подходы: setState, InheritedWidget</h2>
+<h3 id="setstate"><code>setState()</code></h3>
+<p>Это самый базовый способ управления состоянием в <code>StatefulWidget</code>. Когда вы вызываете <code>setState()</code>, Flutter перестраивает виджет и его дочерние элементы, которые зависят от измененного состояния.</p>
+<p><strong>Преимущества:</strong> * Простота для небольших виджетов и локального состояния. * Встроенный механизм Flutter.</p>
+<p><strong>Недостатки:</strong> * Не подходит для глобального состояния или состояния, которое должно быть доступно многим виджетам на разных уровнях дерева виджетов. * Может привести к избыточным перерисовкам, если <code>setState()</code> вызывается слишком часто или в верхних уровнях дерева.</p>
+<h3 id="inheritedwidget"><code>InheritedWidget</code></h3>
+<p><code>InheritedWidget</code> — это специальный тип виджета, который позволяет эффективно передавать данные вниз по дереву виджетов. Любой дочерний виджет может получить доступ к данным, предоставленным <code>InheritedWidget</code>, и автоматически перестроиться, если эти данные изменятся.</p>
+<p><strong>Преимущества:</strong> * Эффективный способ передачи данных вниз по дереву без “prop drilling”. * Дочерние виджеты перестраиваются только тогда, когда изменяются данные, на которые они подписаны.</p>
+<p><strong>Недостатки:</strong> * Сам по себе <code>InheritedWidget</code> не предоставляет логики для изменения состояния. Он только предоставляет данные. Для изменения состояния обычно требуется комбинация с <code>StatefulWidget</code> или другими паттернами. * Может быть сложным в реализации для новичков.</p>
+<p><code>InheritedWidget</code> является основой для многих других пакетов управления состоянием, таких как <code>Provider</code>.</p>
+<h2 id="provider-простой-и-популярный-подход">3. Provider: простой и популярный подход</h2>
+<p><strong>Provider</strong> — это один из самых популярных и рекомендуемых пакетов для управления состоянием во Flutter. Он основан на <code>InheritedWidget</code> и значительно упрощает его использование, предоставляя более удобный API.</p>
+<p><strong>Основные концепции Provider:</strong> * <strong><code>ChangeNotifier</code>:</strong> Класс, который может уведомлять своих слушателей об изменениях. Ваши модели данных или бизнес-логика будут расширять этот класс. * <strong><code>ChangeNotifierProvider</code>:</strong> Виджет, который предоставляет экземпляр <code>ChangeNotifier</code> своим дочерним элементам. Когда <code>ChangeNotifier</code> вызывает <code>notifyListeners()</code>, <code>ChangeNotifierProvider</code> перестраивает только те виджеты, которые “слушают” изменения. * <strong><code>Consumer</code>:</strong> Виджет, который “слушает” изменения в <code>ChangeNotifier</code> и перестраивает только свою часть UI, когда данные изменяются. * <strong><code>Provider.of&lt;T&gt;(context)</code>:</strong> Метод для получения экземпляра <code>ChangeNotifier</code> из контекста. <code>listen: false</code> используется, если вам не нужно перестраивать виджет при изменении данных (например, для вызова методов).</p>
+<p><strong>Преимущества Provider:</strong> * <strong>Простота использования:</strong> Гораздо проще, чем чистый <code>InheritedWidget</code>. * <strong>Эффективность:</strong> Перестраивает только те части UI, которые действительно зависят от измененных данных. * <strong>Гибкость:</strong> Подходит для различных сценариев управления состоянием. * <strong>Хорошая документация и сообщество:</strong> Широко используется, много примеров и поддержки.</p>
+<p><strong>Пример использования Provider:</strong></p>
+<ol type="1">
+<li><p><strong>Добавьте зависимость в <code>pubspec.yaml</code>:</strong> <code>yaml     dependencies:       flutter:         sdk: flutter       provider: ^6.0.5 # Используйте актуальную версию</code> Затем выполните <code>flutter pub get</code>.</p></li>
+<li><p><strong>Создайте модель данных с <code>ChangeNotifier</code>:</strong></p>
+<pre class="dart"><code>import &#39;package:flutter/foundation.dart&#39;;
+
+class CounterModel extends ChangeNotifier {
+  int _count = 0;
+
+  int get count =&gt; _count;
+
+  void increment() {
+    _count++;
+    notifyListeners(); // Уведомляем слушателей об изменении
+  }
+
+  void decrement() {
+    _count--;
+    notifyListeners();
+  }
+}</code></pre></li>
+<li><p><strong>Оберните ваше приложение в <code>ChangeNotifierProvider</code>:</strong></p>
+<pre class="dart"><code>import &#39;package:flutter/material.dart&#39;;
+import &#39;package:provider/provider.dart&#39;;
+
+void main() {
+  runApp(
+    ChangeNotifierProvider(
+      create: (context) =&gt; CounterModel(),
+      child: const MyApp(),
+    ),
+  );
+}
+
+class MyApp extends StatelessWidget {
+  const MyApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: &#39;Provider Counter App&#39;,
+      theme: ThemeData(
+        primarySwatch: Colors.blue,
+      ),
+      home: const CounterScreen(),
+    );
+  }
+}</code></pre></li>
+<li><p><strong>Используйте <code>Consumer</code> или <code>Provider.of</code> для доступа к данным и методам:</strong></p>
+<pre class="dart"><code>class CounterScreen extends StatelessWidget {
+  const CounterScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text(&#39;Counter App with Provider&#39;),
+      ),
+      body: Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: &lt;Widget&gt;[
+            const Text(
+              &#39;You have pushed the button this many times:&#39;,
+            ),
+            Consumer&lt;CounterModel&gt;( // Слушаем изменения в CounterModel
+              builder: (context, counter, child) {
+                return Text(
+                  &#39;${counter.count}&#39;,
+                  style: Theme.of(context).textTheme.headlineMedium,
+                );
+              },
+            ),
+          ],
+        ),
+      ),
+      floatingActionButton: FloatingActionButton(
+        onPressed: () {
+          // Получаем экземпляр CounterModel и вызываем метод
+          Provider.of&lt;CounterModel&gt;(context, listen: false).increment();
+        },
+        tooltip: &#39;Increment&#39;,
+        child: const Icon(Icons.add),
+      ),
+    );
+  }
+}</code></pre></li>
+</ol>
+<h2 id="bloccubit-для-сложной-бизнес-логики">4. BLoC/Cubit: для сложной бизнес-логики</h2>
+<p><strong>BLoC (Business Logic Component)</strong> и его упрощенная версия <strong>Cubit</strong> — это паттерны управления состоянием, которые помогают отделить бизнес-логику от UI. Они особенно полезны для больших и сложных приложений, где требуется четкое разделение ответственности и тестируемость.</p>
+<p><strong>Основные концепции BLoC:</strong> * <strong>События (Events):</strong> Входные данные для BLoC, которые представляют действия пользователя или другие события. * <strong>Состояния (States):</strong> Выходные данные из BLoC, которые представляют текущее состояние UI. * <strong>BLoC:</strong> Класс, который принимает события, обрабатывает их и выдает новые состояния.</p>
+<p><strong>Основные концепции Cubit:</strong> * <strong>Cubit:</strong> Упрощенная версия BLoC. Вместо событий, Cubit использует методы, которые напрямую изменяют состояние. * <strong>Состояния (States):</strong> Как и в BLoC, это выходные данные.</p>
+<p><strong>Преимущества BLoC/Cubit:</strong> * <strong>Четкое разделение ответственности:</strong> Бизнес-логика полностью отделена от UI, что делает код более модульным и легким для тестирования. * <strong>Тестируемость:</strong> Легко тестировать бизнес-логику независимо от UI. * <strong>Предсказуемость:</strong> Состояние изменяется только в ответ на события/методы, что упрощает отладку. * <strong>Масштабируемость:</strong> Отлично подходит для больших приложений с комплексной логикой.</p>
+<p><strong>Недостатки BLoC/Cubit:</strong> * Более крутая кривая обучения по сравнению с Provider. * Больше шаблонного кода (boilerplate) для BLoC (меньше для Cubit).</p>
+<p><strong>Пример использования Cubit:</strong></p>
+<ol type="1">
+<li><p><strong>Добавьте зависимости в <code>pubspec.yaml</code>:</strong> <code>yaml     dependencies:       flutter:         sdk: flutter       flutter_bloc: ^8.1.3 # Используйте актуальную версию       bloc: ^8.1.2 # Используйте актуальную версию</code> Затем выполните <code>flutter pub get</code>.</p></li>
+<li><p><strong>Создайте Cubit:</strong></p>
+<pre class="dart"><code>import &#39;package:bloc/bloc.dart&#39;;
+
+class CounterCubit extends Cubit&lt;int&gt; {
+  CounterCubit() : super(0); // Начальное состояние 0
+
+  void increment() =&gt; emit(state + 1);
+  void decrement() =&gt; emit(state - 1);
+}</code></pre></li>
+<li><p><strong>Оберните ваше приложение в <code>BlocProvider</code>:</strong></p>
+<pre class="dart"><code>import &#39;package:flutter/material.dart&#39;;
+import &#39;package:flutter_bloc/flutter_bloc.dart&#39;;
+
+void main() {
+  runApp(
+    BlocProvider(
+      create: (context) =&gt; CounterCubit(),
+      child: const MyApp(),
+    ),
+  );
+}
+
+class MyApp extends StatelessWidget {
+  const MyApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: &#39;Cubit Counter App&#39;,
+      theme: ThemeData(
+        primarySwatch: Colors.green,
+      ),
+      home: const CounterScreen(),
+    );
+  }
+}</code></pre></li>
+<li><p><strong>Используйте <code>BlocBuilder</code> или <code>BlocListener</code> для доступа к состоянию:</strong></p>
+<pre class="dart"><code>class CounterScreen extends StatelessWidget {
+  const CounterScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text(&#39;Counter App with Cubit&#39;),
+      ),
+      body: Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: &lt;Widget&gt;[
+            const Text(
+              &#39;You have pushed the button this many times:&#39;,
+            ),
+            BlocBuilder&lt;CounterCubit, int&gt;( // Слушаем изменения состояния Cubit
+              builder: (context, count) {
+                return Text(
+                  &#39;$count&#39;,
+                  style: Theme.of(context).textTheme.headlineMedium,
+                );
+              },
+            ),
+          ],
+        ),
+      ),
+      floatingActionButton: Column(
+        mainAxisAlignment: MainAxisAlignment.end,
+        children: [
+          FloatingActionButton(
+            heroTag: &#39;incrementButton&#39;,
+            onPressed: () =&gt; context.read&lt;CounterCubit&gt;().increment(),
+            tooltip: &#39;Increment&#39;,
+            child: const Icon(Icons.add),
+          ),
+          const SizedBox(height: 10),
+          FloatingActionButton(
+            heroTag: &#39;decrementButton&#39;,
+            onPressed: () =&gt; context.read&lt;CounterCubit&gt;().decrement(),
+            tooltip: &#39;Decrement&#39;,
+            child: const Icon(Icons.remove),
+          ),
+        ],
+      ),
+    );
+  }
+}</code></pre></li>
+</ol>
+<h2 id="выбор-подхода-к-управлению-состоянием">5. Выбор подхода к управлению состоянием</h2>
+<p>Выбор подходящего подхода к управлению состоянием зависит от сложности и масштаба вашего приложения:</p>
+<ul>
+<li><strong><code>setState()</code>:</strong> Идеально подходит для локального состояния внутри одного <code>StatefulWidget</code> или для очень простых приложений.</li>
+<li><strong><code>Provider</code>:</strong> Отличный выбор для большинства средних и даже некоторых крупных приложений. Он прост в освоении, гибок и эффективен. Рекомендуется для начинающих.</li>
+<li><strong><code>BLoC/Cubit</code>:</strong> Лучше всего подходит для больших, сложных приложений с четко определенной бизнес-логикой, которая требует высокой тестируемости и предсказуемости. Требует больше усилий для изучения и реализации, но окупается на больших проектах.</li>
+</ul>
+<p>Для целей данного курса мы сосредоточимся на <code>Provider</code> как на наиболее сбалансированном и широко используемом решении для начинающих.</p>
+</body>
+</html>

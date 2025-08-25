@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>lab_21_22</title>
+  <style>
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    span.underline{text-decoration: underline;}
+    div.column{display: inline-block; vertical-align: top; width: 50%;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    ul.task-list{list-style: none;}
+  </style>
+  <link rel="stylesheet" href="../style.css" />
+</head>
+<body>
+<h1 id="лабораторная-работа-21-22-продвинутый-uiux">Лабораторная работа 21-22: Продвинутый UI/UX</h1>
+<h2 id="задание-1-создать-отзывчивый-макет-который-меняет-расположение-элементов-в-зависимости-от-ширины-экрана-используя-layoutbuilder.">Задание 1: Создать отзывчивый макет, который меняет расположение элементов в зависимости от ширины экрана (используя <code>LayoutBuilder</code>).</h2>
+<p><strong>Цель:</strong> Попрактиковаться в создании адаптивного UI.</p>
+<p><strong>Пошаговый алгоритм:</strong></p>
+<ol type="1">
+<li><p><strong>Создайте новый Flutter-проект:</strong> <code>bash     flutter create responsive_layout_app     cd responsive_layout_app</code></p></li>
+<li><p><strong>Откройте проект в вашей IDE</strong>.</p></li>
+<li><p><strong>Измените <code>main.dart</code>:</strong></p>
+<ul>
+<li>Замените весь стандартный код в <code>lib/main.dart</code> на следующую структуру <code>StatelessWidget</code>:</li>
+</ul>
+<pre class="dart"><code>import &#39;package:flutter/material.dart&#39;;
+
+void main() {
+  runApp(const MyApp());
+}
+
+class MyApp extends StatelessWidget {
+  const MyApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: &#39;Responsive Layout App&#39;,
+      theme: ThemeData(
+        primarySwatch: Colors.teal,
+      ),
+      home: const ResponsiveScreen(),
+    );
+  }
+}
+
+class ResponsiveScreen extends StatelessWidget {
+  const ResponsiveScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text(&#39;Responsive Layout Example&#39;),
+      ),
+      body: Center(
+        child: LayoutBuilder(
+          builder: (BuildContext context, BoxConstraints constraints) {
+            // TODO: Реализовать логику для разных ширин экрана
+            if (constraints.maxWidth &gt; 600) {
+              // Макет для широких экранов
+              return Row(
+                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                children: [
+                  Container(
+                    width: 200,
+                    height: 200,
+                    color: Colors.blue,
+                    child: const Center(child: Text(&#39;Widget A&#39;, style: TextStyle(color: Colors.white))),
+                  ),
+                  Container(
+                    width: 200,
+                    height: 200,
+                    color: Colors.green,
+                    child: const Center(child: Text(&#39;Widget B&#39;, style: TextStyle(color: Colors.white))),
+                  ),
+                ],
+              );
+            } else {
+              // Макет для узких экранов
+              return Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Container(
+                    width: 150,
+                    height: 150,
+                    color: Colors.blue,
+                    child: const Center(child: Text(&#39;Widget A&#39;, style: TextStyle(color: Colors.white))),
+                  ),
+                  const SizedBox(height: 20),
+                  Container(
+                    width: 150,
+                    height: 150,
+                    color: Colors.green,
+                    child: const Center(child: Text(&#39;Widget B&#39;, style: TextStyle(color: Colors.white))),
+                  ),
+                ],
+              );
+            }
+          },
+        ),
+      ),
+    );
+  }
+}</code></pre></li>
+<li><p><strong>Запустите приложение</strong> и проверьте его поведение при изменении размера окна (на десктопе) или ориентации (на мобильном устройстве/эмуляторе).</p></li>
+</ol>
+<p><strong>Ожидаемый результат:</strong> Приложение, которое отображает два виджета. При ширине экрана более 600 пикселей виджеты располагаются горизонтально. При ширине экрана менее или равной 600 пикселей виджеты располагаются вертикально.</p>
+<h2 id="задание-2-создать-экран-с-прокручиваемым-списком-используя-customscrollview-и-sliverappbar.">Задание 2: Создать экран с прокручиваемым списком, используя <code>CustomScrollView</code> и <code>SliverAppBar</code>.</h2>
+<p><strong>Цель:</strong> Попрактиковаться в использовании <code>Slivers</code> для создания продвинутых прокручиваемых эффектов.</p>
+<p><strong>Пошаговый алгоритм:</strong></p>
+<ol type="1">
+<li><p><strong>Создайте новый Flutter-проект:</strong> <code>bash     flutter create sliver_app_bar_app     cd sliver_app_bar_app</code></p></li>
+<li><p><strong>Откройте проект в вашей IDE</strong>.</p></li>
+<li><p><strong>Измените <code>main.dart</code>:</strong></p>
+<ul>
+<li>Замените весь стандартный код в <code>lib/main.dart</code> на следующую структуру <code>StatelessWidget</code>:</li>
+</ul>
+<pre class="dart"><code>import &#39;package:flutter/material.dart&#39;;
+
+void main() {
+  runApp(const MyApp());
+}
+
+class MyApp extends StatelessWidget {
+  const MyApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: &#39;Sliver AppBar App&#39;,
+      theme: ThemeData(
+        primarySwatch: Colors.indigo,
+      ),
+      home: const SliverScreen(),
+    );
+  }
+}
+
+class SliverScreen extends StatelessWidget {
+  const SliverScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: CustomScrollView(
+        slivers: &lt;Widget&gt;[
+          SliverAppBar(
+            expandedHeight: 200.0,
+            floating: false,
+            pinned: true,
+            flexibleSpace: FlexibleSpaceBar(
+              title: const Text(&#39;Collapsible AppBar&#39;),
+              background: Image.network(
+                &#39;https://picsum.photos/800/400?random=2&#39;, // Пример фонового изображения
+                fit: BoxFit.cover,
+              ),
+            ),
+          ),
+          SliverList(
+            delegate: SliverChildBuilderDelegate(
+              (BuildContext context, int index) {
+                return Container(
+                  color: index.isEven ? Colors.white : Colors.grey[200],
+                  height: 100.0,
+                  child: Center(
+                    child: Text(&#39;Item $index&#39;, style: const TextStyle(fontSize: 24)),
+                  ),
+                );
+              },
+              childCount: 50, // Количество элементов в списке
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}</code></pre></li>
+<li><p><strong>Запустите приложение</strong> и прокрутите список.</p></li>
+</ol>
+<p><strong>Ожидаемый результат:</strong> Приложение с прокручиваемым списком. В верхней части экрана находится <code>AppBar</code>, который сжимается при прокрутке списка вверх и расширяется при прокрутке вниз.</p>
+<h2 id="задание-3-дополнительно-нарисовать-простую-фигуру-например-треугольник-или-звезду-с-помощью-custompainter.">Задание 3 (Дополнительно): Нарисовать простую фигуру (например, треугольник или звезду) с помощью <code>CustomPainter</code>.</h2>
+<p><strong>Цель:</strong> Познакомиться с основами кастомной отрисовки.</p>
+<p><strong>Пошаговый алгоритм:</strong></p>
+<ol type="1">
+<li><p><strong>Создайте новый Flutter-проект:</strong> <code>bash     flutter create custom_paint_shape_app     cd custom_paint_shape_app</code></p></li>
+<li><p><strong>Откройте проект в вашей IDE</strong>.</p></li>
+<li><p><strong>Создайте класс <code>TrianglePainter</code>:</strong></p>
+<ul>
+<li>В файле <code>lib/main.dart</code> (или в отдельном файле) добавьте следующий класс:</li>
+</ul>
+<pre class="dart"><code>import &#39;package:flutter/material.dart&#39;;
+import &#39;dart:math&#39; as math;
+
+class TrianglePainter extends CustomPainter {
+  final Color color;
+
+  TrianglePainter({required this.color});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = color
+      ..style = PaintingStyle.fill;
+
+    final path = Path();
+    path.moveTo(size.width / 2, 0); // Верхняя точка
+    path.lineTo(size.width, size.height); // Правая нижняя точка
+    path.lineTo(0, size.height); // Левая нижняя точка
+    path.close(); // Замыкаем путь
+
+    canvas.drawPath(path, paint);
+  }
+
+  @override
+  bool shouldRepaint(covariant TrianglePainter oldDelegate) {
+    return oldDelegate.color != color;
+  }
+}</code></pre></li>
+<li><p><strong>Измените <code>main.dart</code> для использования <code>CustomPaint</code>:</strong></p>
+<ul>
+<li>Замените весь стандартный код в <code>lib/main.dart</code> на следующую структуру <code>StatelessWidget</code>:</li>
+</ul>
+<pre class="dart"><code>import &#39;package:flutter/material.dart&#39;;
+import &#39;package:custom_paint_shape_app/triangle_painter.dart&#39;; // Импортируем наш CustomPainter
+
+void main() {
+  runApp(const MyApp());
+}
+
+class MyApp extends StatelessWidget {
+  const MyApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: &#39;Custom Paint Shape App&#39;,
+      theme: ThemeData(
+        primarySwatch: Colors.red,
+      ),
+      home: const CustomShapeScreen(),
+    );
+  }
+}
+
+class CustomShapeScreen extends StatelessWidget {
+  const CustomShapeScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text(&#39;Custom Paint Shape Example&#39;),
+      ),
+      body: Center(
+        child: CustomPaint(
+          size: const Size(200, 200), // Размер холста для рисования
+          painter: TrianglePainter(color: Colors.blue),
+        ),
+      ),
+    );
+  }
+}</code></pre></li>
+<li><p><strong>Запустите приложение</strong>.</p></li>
+</ol>
+<p><strong>Ожидаемый результат:</strong> На экране должен отобразиться синий треугольник.</p>
+</body>
+</html>

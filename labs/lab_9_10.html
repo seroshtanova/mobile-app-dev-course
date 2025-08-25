@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>lab_9_10</title>
+  <style>
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    span.underline{text-decoration: underline;}
+    div.column{display: inline-block; vertical-align: top; width: 50%;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    ul.task-list{list-style: none;}
+  </style>
+  <link rel="stylesheet" href="../style.css" />
+</head>
+<body>
+<h1 id="лабораторная-работа-9-10-навигация-и-маршрутизация">Лабораторная работа 9-10: Навигация и маршрутизация</h1>
+<h2 id="задание-1-создать-простое-приложение-с-двумя-экранами-home-и-detail-и-реализовать-переход-между-ними-с-помощью-navigator.push-и-navigator.pop.">Задание 1: Создать простое приложение с двумя экранами (Home и Detail) и реализовать переход между ними с помощью <code>Navigator.push</code> и <code>Navigator.pop</code>.</h2>
+<p><strong>Цель:</strong> Попрактиковаться в базовой навигации между экранами.</p>
+<p><strong>Пошаговый алгоритм:</strong></p>
+<ol type="1">
+<li><p><strong>Создайте новый Flutter-проект:</strong> <code>bash     flutter create simple_navigation_app     cd simple_navigation_app</code></p></li>
+<li><p><strong>Откройте проект в вашей IDE</strong>.</p></li>
+<li><p><strong>Очистите <code>main.dart</code>:</strong></p>
+<ul>
+<li>Замените весь стандартный код в <code>lib/main.dart</code> на следующую структуру:</li>
+</ul>
+<pre class="dart"><code>import &#39;package:flutter/material.dart&#39;;
+
+void main() {
+  runApp(const MyApp());
+}
+
+class MyApp extends StatelessWidget {
+  const MyApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: &#39;Simple Navigation App&#39;,
+      theme: ThemeData(
+        primarySwatch: Colors.blue,
+      ),
+      home: const HomeScreen(),
+    );
+  }
+}
+
+class HomeScreen extends StatelessWidget {
+  const HomeScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text(&#39;Home Screen&#39;),
+      ),
+      body: Center(
+        child: ElevatedButton(
+          onPressed: () {
+            // TODO: Реализовать переход на DetailScreen
+          },
+          child: const Text(&#39;Go to Detail Screen&#39;),
+        ),
+      ),
+    );
+  }
+}
+
+class DetailScreen extends StatelessWidget {
+  const DetailScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text(&#39;Detail Screen&#39;),
+      ),
+      body: Center(
+        child: ElevatedButton(
+          onPressed: () {
+            // TODO: Реализовать возврат на HomeScreen
+          },
+          child: const Text(&#39;Go Back&#39;),
+        ),
+      ),
+    );
+  }
+}</code></pre></li>
+<li><p><strong>Реализуйте переход на <code>DetailScreen</code>:</strong></p>
+<ul>
+<li>В <code>HomeScreen</code>, внутри <code>onPressed</code> для <code>ElevatedButton</code>, добавьте код для перехода:</li>
+</ul>
+<pre class="dart"><code>Navigator.push(
+  context,
+  MaterialPageRoute(
+    builder: (context) =&gt; const DetailScreen(),
+  ),
+);</code></pre></li>
+<li><p><strong>Реализуйте возврат на <code>HomeScreen</code>:</strong></p>
+<ul>
+<li>В <code>DetailScreen</code>, внутри <code>onPressed</code> для <code>ElevatedButton</code>, добавьте код для возврата:</li>
+</ul>
+<pre class="dart"><code>Navigator.pop(context);</code></pre></li>
+<li><p><strong>Запустите приложение</strong> и проверьте навигацию.</p></li>
+</ol>
+<p><strong>Ожидаемый результат:</strong> Приложение с двумя экранами. На первом экране кнопка “Go to Detail Screen” переводит на второй экран. На втором экране кнопка “Go Back” возвращает на первый экран.</p>
+<h2 id="задание-2-передать-данные-с-одного-экрана-на-другой-и-отобразить-их.">Задание 2: Передать данные с одного экрана на другой и отобразить их.</h2>
+<p><strong>Цель:</strong> Попрактиковаться в передаче данных между экранами.</p>
+<p><strong>Пошаговый алгоритм:</strong></p>
+<ol type="1">
+<li><p><strong>Используйте проект из Задания 1</strong> (<code>simple_navigation_app</code>).</p></li>
+<li><p><strong>Измените <code>DetailScreen</code> для приема данных:</strong></p>
+<ul>
+<li>Добавьте поля <code>message</code> и конструктор в <code>DetailScreen</code>:</li>
+</ul>
+<pre class="dart"><code>class DetailScreen extends StatelessWidget {
+  final String message;
+
+  const DetailScreen({super.key, required this.message});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text(&#39;Detail Screen&#39;),
+      ),
+      body: Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Text(
+              message,
+              style: const TextStyle(fontSize: 24),
+            ),
+            ElevatedButton(
+              onPressed: () {
+                Navigator.pop(context);
+              },
+              child: const Text(&#39;Go Back&#39;),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}</code></pre></li>
+<li><p><strong>Передайте данные из <code>HomeScreen</code> в <code>DetailScreen</code>:</strong></p>
+<ul>
+<li>В <code>HomeScreen</code>, при создании <code>MaterialPageRoute</code>, передайте сообщение:</li>
+</ul>
+<pre class="dart"><code>Navigator.push(
+  context,
+  MaterialPageRoute(
+    builder: (context) =&gt; const DetailScreen(message: &#39;Hello from Home Screen!&#39;),
+  ),
+);</code></pre></li>
+<li><p><strong>Запустите приложение</strong> и проверьте, что сообщение отображается на <code>DetailScreen</code>.</p></li>
+</ol>
+<p><strong>Ожидаемый результат:</strong> При переходе на <code>DetailScreen</code> на нем отображается текст “Hello from Home Screen!”.</p>
+<h2 id="задание-3-реализовать-нижнюю-навигационную-панель-bottomnavigationbar-с-тремя-вкладками-home-search-profile.">Задание 3: Реализовать нижнюю навигационную панель (BottomNavigationBar) с тремя вкладками (Home, Search, Profile).</h2>
+<p><strong>Цель:</strong> Попрактиковаться в использовании <code>BottomNavigationBar</code> для переключения между основными разделами приложения.</p>
+<p><strong>Пошаговый алгоритм:</strong></p>
+<ol type="1">
+<li><p><strong>Создайте новый Flutter-проект:</strong> <code>bash     flutter create bottom_nav_app     cd bottom_nav_app</code></p></li>
+<li><p><strong>Откройте проект в вашей IDE</strong>.</p></li>
+<li><p><strong>Очистите <code>main.dart</code>:</strong></p>
+<ul>
+<li>Замените весь стандартный код в <code>lib/main.dart</code> на следующую структуру <code>StatefulWidget</code>:</li>
+</ul>
+<pre class="dart"><code>import &#39;package:flutter/material.dart&#39;;
+
+void main() {
+  runApp(const MyApp());
+}
+
+class MyApp extends StatelessWidget {
+  const MyApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: &#39;Bottom Navigation App&#39;,
+      theme: ThemeData(
+        primarySwatch: Colors.teal,
+      ),
+      home: const MainScreen(),
+    );
+  }
+}
+
+class MainScreen extends StatefulWidget {
+  const MainScreen({super.key});
+
+  @override
+  State&lt;MainScreen&gt; createState() =&gt; _MainScreenState();
+}
+
+class _MainScreenState extends State&lt;MainScreen&gt; {
+  int _selectedIndex = 0; // Индекс выбранной вкладки
+
+  static const List&lt;Widget&gt; _widgetOptions = &lt;Widget&gt;[
+    Text(
+      &#39;Home Content&#39;,
+      style: TextStyle(fontSize: 30, fontWeight: FontWeight.bold),
+    ),
+    Text(
+      &#39;Search Content&#39;,
+      style: TextStyle(fontSize: 30, fontWeight: FontWeight.bold),
+    ),
+    Text(
+      &#39;Profile Content&#39;,
+      style: TextStyle(fontSize: 30, fontWeight: FontWeight.bold),
+    ),
+  ];
+
+  void _onItemTapped(int index) {
+    setState(() {
+      _selectedIndex = index;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text(&#39;Bottom Navigation Example&#39;),
+      ),
+      body: Center(
+        child: _widgetOptions.elementAt(_selectedIndex),
+      ),
+      bottomNavigationBar: BottomNavigationBar(
+        items: const &lt;BottomNavigationBarItem&gt;[
+          // TODO: Добавить элементы навигации
+        ],
+        currentIndex: _selectedIndex,
+        selectedItemColor: Colors.amber[800],
+        onTap: _onItemTapped,
+      ),
+    );
+  }
+}</code></pre></li>
+<li><p><strong>Добавьте элементы в <code>BottomNavigationBar</code>:</strong></p>
+<ul>
+<li>Внутри <code>BottomNavigationBar</code>, в свойстве <code>items</code>, добавьте три <code>BottomNavigationBarItem</code>:</li>
+</ul>
+<pre class="dart"><code>BottomNavigationBarItem(
+  icon: Icon(Icons.home),
+  label: &#39;Home&#39;,
+),
+BottomNavigationBarItem(
+  icon: Icon(Icons.search),
+  label: &#39;Search&#39;,
+),
+BottomNavigationBarItem(
+  icon: Icon(Icons.person),
+  label: &#39;Profile&#39;,
+),</code></pre></li>
+<li><p><strong>Запустите приложение</strong> и проверьте переключение вкладок.</p></li>
+</ol>
+<p><strong>Ожидаемый результат:</strong> Приложение с нижней навигационной панелью, содержащей три иконки (Home, Search, Profile). При нажатии на иконку должен меняться текст в центре экрана, соответствующий выбранной вкладке.</p>
+</body>
+</html>

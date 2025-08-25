@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>lecture_19_20</title>
+  <style>
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    span.underline{text-decoration: underline;}
+    div.column{display: inline-block; vertical-align: top; width: 50%;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    ul.task-list{list-style: none;}
+  </style>
+  <link rel="stylesheet" href="../style.css" />
+</head>
+<body>
+<h1 id="лекция-19-20-анимации-и-кастомные-виджеты">Лекция 19-20: Анимации и кастомные виджеты</h1>
+<h2 id="введение-в-анимации-во-flutter">1. Введение в анимации во Flutter</h2>
+<p>Анимации делают пользовательский интерфейс более динамичным, интуитивно понятным и приятным в использовании. Flutter предоставляет мощную и гибкую систему анимации.</p>
+<h3 id="основные-концепции">Основные концепции:</h3>
+<ul>
+<li><strong><code>Animation</code>:</strong> Абстрактный класс, который представляет значение, изменяющееся со временем. Он не знает, что отображается на экране.</li>
+<li><strong><code>AnimationController</code>:</strong> Управляет <code>Animation</code>. Он генерирует новые значения при каждом кадре (тик) и может быть запущен вперед, назад, остановлен или повторен. <code>AnimationController</code> требует <code>TickerProvider</code> (обычно <code>SingleTickerProviderStateMixin</code> или <code>TickerProviderStateMixin</code>).</li>
+<li><strong><code>Tween</code>:</strong> Определяет диапазон значений, между которыми происходит анимация (например, от 0.0 до 1.0). <code>Tween</code> не хранит состояние, а только интерполирует значения.</li>
+<li><strong><code>CurvedAnimation</code>:</strong> Позволяет применять нелинейные кривые к анимации, чтобы сделать ее более естественной (например, <code>Curves.easeOut</code>, <code>Curves.bounceIn</code>).</li>
+</ul>
+<h3 id="виды-анимаций">Виды анимаций:</h3>
+<ul>
+<li><strong>Implicit Animations (Неявные анимации):</strong> Простейший способ добавления анимаций. Используются виджеты, которые автоматически анимируют изменения своих свойств (например, <code>AnimatedContainer</code>, <code>AnimatedOpacity</code>). Идеально подходят для простых, одноразовых анимаций.</li>
+<li><strong>Explicit Animations (Явные анимации):</strong> Предоставляют полный контроль над анимацией с помощью <code>AnimationController</code> и <code>Tween</code>. Используются для сложных, настраиваемых анимаций, повторяющихся анимаций или анимаций, управляемых пользователем.</li>
+</ul>
+<h3 id="пример-implicit-animation-animatedcontainer">Пример Implicit Animation (<code>AnimatedContainer</code>):</h3>
+<pre class="dart"><code>import &#39;package:flutter/material.dart&#39;;
+
+class ImplicitAnimationScreen extends StatefulWidget {
+  const ImplicitAnimationScreen({super.key});
+
+  @override
+  State&lt;ImplicitAnimationScreen&gt; createState() =&gt; _ImplicitAnimationScreenState();
+}
+
+class _ImplicitAnimationScreenState extends State&lt;ImplicitAnimationScreen&gt; {
+  bool _isExpanded = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text(&#39;Implicit Animation Example&#39;),
+      ),
+      body: Center(
+        child: GestureDetector(
+          onTap: () {
+            setState(() {
+              _isExpanded = !_isExpanded;
+            });
+          },
+          child: AnimatedContainer(
+            duration: const Duration(seconds: 1),
+            curve: Curves.fastOutSlowIn,
+            width: _isExpanded ? 200.0 : 100.0,
+            height: _isExpanded ? 200.0 : 100.0,
+            color: _isExpanded ? Colors.blue : Colors.red,
+            alignment: _isExpanded ? Alignment.center : AlignmentDirectional.topCenter,
+            child: AnimatedDefaultTextStyle(
+              duration: const Duration(seconds: 1),
+              style: TextStyle(
+                color: _isExpanded ? Colors.white : Colors.black,
+                fontWeight: FontWeight.bold,
+                fontSize: _isExpanded ? 24.0 : 16.0,
+              ),
+              child: const Text(&#39;Tap Me&#39;),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+void main() {
+  runApp(const MaterialApp(home: ImplicitAnimationScreen()));
+}</code></pre>
+<h3 id="пример-explicit-animation-простой-fadeinfadeout">Пример Explicit Animation (простой FadeIn/FadeOut):</h3>
+<pre class="dart"><code>import &#39;package:flutter/material.dart&#39;;
+
+class ExplicitAnimationScreen extends StatefulWidget {
+  const ExplicitAnimationScreen({super.key});
+
+  @override
+  State&lt;ExplicitAnimationScreen&gt; createState() =&gt; _ExplicitAnimationScreenState();
+}
+
+class _ExplicitAnimationScreenState extends State&lt;ExplicitAnimationScreen&gt; with SingleTickerProviderStateMixin {
+  late AnimationController _controller;
+  late Animation&lt;double&gt; _animation;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      duration: const Duration(seconds: 2),
+      vsync: this,
+    );
+    _animation = Tween&lt;double&gt;(begin: 0.0, end: 1.0).animate(_controller);
+
+    // Запускаем анимацию при инициализации
+    _controller.forward();
+
+    // Повторяем анимацию
+    _controller.addStatusListener((status) {
+      if (status == AnimationStatus.completed) {
+        _controller.reverse();
+      } else if (status == AnimationStatus.dismissed) {
+        _controller.forward();
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text(&#39;Explicit Animation Example&#39;),
+      ),
+      body: Center(
+        child: FadeTransition(
+          opacity: _animation,
+          child: const FlutterLogo(size: 150.0),
+        ),
+      ),
+    );
+  }
+}
+
+void main() {
+  runApp(const MaterialApp(home: ExplicitAnimationScreen()));
+}</code></pre>
+<h2 id="создание-кастомных-виджетов">2. Создание кастомных виджетов</h2>
+<p>Flutter предоставляет богатый набор встроенных виджетов, но иногда требуется создать что-то уникальное, что не покрывается стандартными компонентами. Для этого используются <strong>кастомные виджеты</strong>.</p>
+<h3 id="когда-создавать-кастомные-виджеты">Когда создавать кастомные виджеты?</h3>
+<ul>
+<li>Когда существующие виджеты не могут быть настроены для достижения желаемого дизайна или функциональности.</li>
+<li>Когда вы хотите инкапсулировать сложную логику или UI в переиспользуемый компонент.</li>
+<li>Для оптимизации производительности, если стандартные виджеты слишком тяжелы или неэффективны для вашей задачи.</li>
+</ul>
+<h3 id="типы-кастомных-виджетов">Типы кастомных виджетов:</h3>
+<ul>
+<li><strong>Композиция (Composition):</strong> Самый распространенный и рекомендуемый подход. Вы создаете новый виджет, комбинируя существующие виджеты Flutter. Это позволяет использовать преимущества уже оптимизированных и протестированных компонентов.</li>
+<li><strong>Кастомная отрисовка (Custom Painting):</strong> Используется, когда вам нужно нарисовать что-то уникальное на холсте (Canvas) с помощью <code>CustomPaint</code> и <code>CustomPainter</code>. Это дает полный контроль над отрисовкой, но требует больше усилий и понимания графики.</li>
+</ul>
+<h3 id="пример-кастомного-виджета-композиция-customcard">Пример кастомного виджета (композиция): <code>CustomCard</code></h3>
+<pre class="dart"><code>import &#39;package:flutter/material.dart&#39;;
+
+class CustomCard extends StatelessWidget {
+  final Widget child;
+  final Color color;
+  final double elevation;
+  final EdgeInsetsGeometry padding;
+
+  const CustomCard({
+    super.key,
+    required this.child,
+    this.color = Colors.white,
+    this.elevation = 4.0,
+    this.padding = const EdgeInsets.all(16.0),
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      color: color,
+      elevation: elevation,
+      margin: const EdgeInsets.all(8.0),
+      child: Padding(
+        padding: padding,
+        child: child,
+      ),
+    );
+  }
+}
+
+class CustomWidgetScreen extends StatelessWidget {
+  const CustomWidgetScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text(&#39;Custom Widget Example&#39;),
+      ),
+      body: Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            CustomCard(
+              child: Column(
+                children: const [
+                  Icon(Icons.star, size: 50, color: Colors.amber),
+                  Text(&#39;Hello from Custom Card!&#39;, style: TextStyle(fontSize: 20)),
+                ],
+              ),
+            ),
+            CustomCard(
+              color: Colors.lightBlue.shade100,
+              elevation: 8.0,
+              padding: const EdgeInsets.all(24.0),
+              child: const Text(
+                &#39;Another Custom Card with different styling.&#39;,
+                style: TextStyle(fontSize: 18, color: Colors.blueAccent),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+void main() {
+  runApp(const MaterialApp(home: CustomWidgetScreen()));
+}</code></pre>
+<h3 id="пример-кастомной-отрисовки-custompainter-customcircle">Пример кастомной отрисовки (<code>CustomPainter</code>): <code>CustomCircle</code></h3>
+<pre class="dart"><code>import &#39;package:flutter/material.dart&#39;;
+import &#39;dart:math&#39; as math;
+
+class CustomCirclePainter extends CustomPainter {
+  final Color color;
+  final double radius;
+
+  CustomCirclePainter({required this.color, required this.radius});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = color
+      ..style = PaintingStyle.fill;
+
+    final center = Offset(size.width / 2, size.height / 2);
+    canvas.drawCircle(center, radius, paint);
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomCirclePainter oldDelegate) {
+    return oldDelegate.color != color || oldDelegate.radius != radius;
+  }
+}
+
+class CustomCircle extends StatelessWidget {
+  final Color color;
+  final double radius;
+
+  const CustomCircle({super.key, required this.color, required this.radius});
+
+  @override
+  Widget build(BuildContext context) {
+    return CustomPaint(
+      size: Size(radius * 2, radius * 2), // Размер холста
+      painter: CustomCirclePainter(color: color, radius: radius),
+    );
+  }
+}
+
+class CustomPaintScreen extends StatefulWidget {
+  const CustomPaintScreen({super.key});
+
+  @override
+  State&lt;CustomPaintScreen&gt; createState() =&gt; _CustomPaintScreenState();
+}
+
+class _CustomPaintScreenState extends State&lt;CustomPaintScreen&gt; {
+  double _currentRadius = 50.0;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text(&#39;Custom Paint Example&#39;),
+      ),
+      body: Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            CustomCircle(color: Colors.deepPurple, radius: _currentRadius),
+            Slider(
+              value: _currentRadius,
+              min: 20.0,
+              max: 100.0,
+              divisions: 80,
+              label: _currentRadius.round().toString(),
+              onChanged: (double newValue) {
+                setState(() {
+                  _currentRadius = newValue;
+                });
+              },
+            ),
+            Text(&#39;Radius: ${_currentRadius.round()}&#39;),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+void main() {
+  runApp(const MaterialApp(home: CustomPaintScreen()));
+}</code></pre>
+</body>
+</html>
